@@ -42,6 +42,14 @@ h3 small{font-size:14px;font-weight:700;margin-left:8px}
 .st i{font-style:normal;font-weight:700;font-size:15px}
 .st i em{font:700 20px Fredoka,sans-serif;font-style:normal;color:var(--acc)}
 .st.next{background:var(--soft)}
+.stc{display:grid;gap:8px;align-content:start}
+.ng{background:var(--ink);color:var(--bg);border-radius:14px;min-height:44px;padding:8px 14px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ng small{font-weight:700;font-size:13px;opacity:.85}
+.lock{margin:0;font-size:13px;font-weight:700;opacity:.7;padding-left:4px}
+.ngb{background:var(--ink);color:var(--bg);border-radius:99px;padding:0 8px;font-size:12px}
+.card.ngm{background:var(--ink);color:var(--bg)}
+.card.ngm .t{background:light-dark(#2f2c66,#3a3775);color:var(--bg)}
+.card.ngm .t.d{background:var(--acc);color:#fff}
 h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;margin-left:8px;vertical-align:middle}
 .lv{font-size:clamp(24px,4vw,32px);margin:40px 0 0;padding-top:18px;border-top:3px solid var(--ink);font-weight:900}
 .pic.txt{font:900 clamp(40px,8vw,64px)/1.3 'Zen Maru Gothic',sans-serif}
@@ -96,6 +104,7 @@ h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;fon
 .btn.go{background:var(--acc);color:#fff}
 .btn svg{width:22px;height:22px}
 .dots{flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+@media(max-width:560px){.dots{flex:1 1 100%;order:-1}}
 .dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
 .dots i.d{background:var(--ink)}
 .dots i.c{background:var(--acc)}
@@ -209,7 +218,8 @@ h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;fon
     <div class="dots" id="dots"></div>
     <button class="btn" id="quit" type="button">やめる</button>
   </div>
-  <p class="hint">キーボードが出ないときは カードを タップしてね。まちがえたら その ことばの さいしょから。おなじ ところで 2回 まちがえたら 文字が 出てくるよ。</p>
+  <p class="hint" id="ngP" hidden>ガイドなし：音だけ きいて うとう。スペースキーで もう一回 きけるよ。</p>
+  <p class="hint" id="hintP">キーボードが出ないときは カードを タップしてね。まちがえたら その ことばの さいしょから。おなじ ところで 2回 まちがえたら 文字が 出てくるよ。</p>
   <p class="ime" id="ime" hidden>かな入力になってるよ！「英数」キーを おしてから タイプしてね</p>
 </section>
 
@@ -226,6 +236,7 @@ h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;fon
       </div>
       <ul class="wl" id="dWords"></ul>
       <div class="acts">
+        <button class="btn go" id="ngGo" type="button" hidden>ガイドなしに ちょうせん</button>
         <button class="btn go" id="again" type="button">もう一回</button>
         <button class="btn" id="back" type="button">ステージを えらぶ</button>
       </div>
@@ -340,7 +351,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function load(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let best=load('pm-m-best',{}),hist=load('pm-m-hist',{}),mode=load('pm-m-mode',0),rlog=load('pm-m-log',[]),queue=load('pm-m-q',[]);
+let bestNG=load('pm-m-ng',{}),best=load('pm-m-best',{}),hist=load('pm-m-hist',{}),mode=load('pm-m-mode',0),rlog=load('pm-m-log',[]),queue=load('pm-m-q',[]);
 let who='',api='';
 const st={screen:'menu',n:0,list:[],i:0,pos:0,miss:0,wmiss:0,pmiss:0,combo:0,maxc:0,t0:0,lock:false,missed:new Set(),grown:[],shown:new Set()};
 
@@ -403,7 +414,7 @@ function tone(f,d,type,vol){try{if(!ac)return;const o=ac.createOscillator(),g=ac
 /* screens */
 function show(s){st.screen=s;for(const x of ['menu','play','done'])$(x).hidden=x!==s;renderStats()}
 function renderMenu(){
-  const card=(s,n)=>{const b=best[s.id];return `<button class="st ${G.find(g=>g.k===s.g)?.nx?'next':''}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${b!=null?`さいこう <em>${b}</em> 点`:'まだ やってない'}</i></button>`};
+  const card=(s,n)=>{const b=best[s.id],u=b===100,nb=bestNG[s.id];return `<div class="stc"><button class="st ${G.find(g=>g.k===s.g)?.nx?'next':''}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${b!=null?`さいこう <em>${b}</em> 点`:'まだ やってない'}</i></button>${u?`<button class="ng" type="button" data-n="${n}" data-ng="1">ガイドなしに ちょうせん<small>${nb!=null?`さいこう ${nb}点`:'NEW'}</small></button>`:`<p class="lock">100点で ガイドなし が ひらくよ</p>`}</div>`};
   let nx=false;
   $('groups').innerHTML=G.map(g=>{const head=g.nx&&!nx?(nx=true,'<h2 class="lv">つぎのレベル</h2>'):'';return head+`<h3>${g.t}<small>${g.s}</small>${g.cur?'<mark>いま ここ</mark>':''}</h3><div class="stages">${S.map((s,n)=>s.g===g.k?card(s,n):'').join('')}</div>`}).join('');
   for(const b of document.querySelectorAll('.mode'))b.setAttribute('aria-pressed',String(+b.dataset.m===mode));
@@ -432,25 +443,27 @@ function pick(s){
   return shuffle([...weak,...rest].slice(0,ROUND));
 }
 
-function start(n){
+function start(n,ng){
   unlock();
-  Object.assign(st,{n,list:pick(S[n]),i:0,miss:0,combo:0,maxc:0,t0:Date.now(),lock:false,missed:new Set(),grown:[]});
+  Object.assign(st,{n,ng:!!ng,list:pick(S[n]),i:0,miss:0,combo:0,maxc:0,t0:Date.now(),lock:false,missed:new Set(),grown:[]});
   show('play');word();focusK();
 }
 function cur(){return st.list[st.i]}
 function word(){
   const w=cur();st.pos=0;st.wmiss=0;st.pm={};st.lock=false;st.shown=new Set();
-  $('pic').textContent=w.e==='-'?w.j:w.e;$('pic').classList.toggle('txt',w.e==='-');$('ja').textContent=w.e==='-'?'':w.j;
-  $('tip').innerHTML=w.tip;$('tip').hidden=!w.tip;
-  $('bd').hidden=!w.bd;
+  const ng=st.ng;
+  $('pic').textContent=ng?'きいて うとう':w.e==='-'?w.j:w.e;$('pic').classList.toggle('txt',ng||w.e==='-');$('ja').textContent=ng||w.e==='-'?'':w.j;
+  $('tip').innerHTML=w.tip;$('tip').hidden=ng||!w.tip;
+  $('bd').hidden=ng||!w.bd;
+  $('card').classList.toggle('ngm',ng);$('hintP').hidden=ng;$('ngP').hidden=!ng;
   tiles();dots();say(w.say);
   $('playMon').firstElementChild.classList.remove('eat');
 }
 function tiles(bad){
-  const w=cur(),P=pat(w.w,w.p);
+  const w=cur(),P=st.ng?new Set():pat(w.w,w.p);
   $('word').innerHTML=[...w.w].map((c,k)=>{
     const p=P.has(k),cls=['t',p?'p':'',k<st.pos?'d':'',k===st.pos?'c':'',k===bad?'x':''].join(' ');
-    const hid=k>=st.pos&&!st.shown.has(k)&&(mode===2||(mode===1&&p));
+    const hid=k>=st.pos&&(st.ng||(!st.shown.has(k)&&(mode===2||(mode===1&&p))));
     return `<span class="${cls}">${hid?'?':esc(c)}</span>`;
   }).join('');
   const pu=$('playMon').querySelector('.pupil');
@@ -473,10 +486,10 @@ function key(c){
     st.miss++;st.wmiss++;st.combo=0;st.missed.add(w);tone(300,.12,'sine',.08);
     const want=w[st.pos];
     const bdHit=(want==='b'&&c==='d')||(want==='d'&&c==='b');
-    if(bdHit){$('bd').hidden=false;popUp(want==='b'?'b は ぼうが ひだり':'d は ぼうが みぎ',true)}
-    if(st.pm[at]>=2){st.shown.add(at);say(L[want]||want)}
+    if(bdHit&&!st.ng){$('bd').hidden=false;popUp(want==='b'?'b は ぼうが ひだり':'d は ぼうが みぎ',true)}
+    if(st.pm[at]>=2&&!st.ng){st.shown.add(at);say(L[want]||want)}
     st.pos=0;
-    if(!bdHit)popUp('さいしょから！',true);
+    if(!bdHit||st.ng)popUp('さいしょから！',true);
     tiles(at);
     const card=$('card');card.classList.remove('wob');void card.offsetWidth;card.classList.add('wob');
   }
@@ -509,9 +522,9 @@ function renderSync(){
   el.textContent=!api?'この きろくは この たんまつの中だけに あります。':queue.length?`せんせいへ まだ おくれていない きろく：${queue.length}回（つぎに あそんだときに おくるよ）`:'きろくは せんせいにも とどいているよ。';
 }
 function renderLog(){
-  const rows=S.map(s=>{const r=rlog.filter(x=>x.id===s.id);if(!r.length)return '';
+  const rows=S.flatMap(s=>[[s,''],[s,'-ng']]).map(([s,v])=>{const r=rlog.filter(x=>x.id===s.id+v);if(!r.length)return '';
     const last=r.slice(-8);
-    return `<div class="lr"><span>${esc(s.chunk)}<br><small>${s.name}</small></span><span>${r.length}回</span><span><b>${best[s.id]??'-'}</b>点</span><span class="spark" title="さいきんの点数">${last.map(x=>`<i class="${x.sc===100?'f':''}" style="height:${Math.max(6,x.sc)}%"></i>`).join('')}</span></div>`}).join('');
+    return `<div class="lr"><span>${esc(s.chunk)}${v?' <mark class="ngb">ガイドなし</mark>':''}<br><small>${s.name}</small></span><span>${r.length}回</span><span><b>${(v?bestNG:best)[s.id]??'-'}</b>点</span><span class="spark" title="さいきんの点数">${last.map(x=>`<i class="${x.sc===100?'f':''}" style="height:${Math.max(6,x.sc)}%"></i>`).join('')}</span></div>`}).join('');
   $('logT').innerHTML=rows?`<div class="lr h"><span>ステージ</span><span>あそんだ</span><span>さいこう</span><span>さいきんの 点数（オレンジ＝100点）</span></div>`+rows:'<p class="empty">まだ きろくが ないよ。1回 あそぶと ここに 出てくるよ。</p>';
   renderSync();
 }
@@ -519,19 +532,20 @@ function finish(){
   const s=S[st.n],sec=Math.round((Date.now()-st.t0)/1000);
   const letters=st.list.reduce((a,x)=>a+x.w.length,0);
   const score=Math.max(0,Math.round(letters/(letters+st.miss)*100));
-  const prev=best[s.id];
-  if(prev==null||score>prev){best[s.id]=score;save('pm-m-best',best)}
+  const B=st.ng?bestNG:best,prev=B[s.id],opened=!st.ng&&score===100&&prev!==100;
+  if(prev==null||score>prev){B[s.id]=score;save(st.ng?'pm-m-ng':'pm-m-best',B)}
   $('dScore').innerHTML=`${score}<small>点</small>`;
-  $('dHead').textContent=score===100?'100点！ モンチ おなか いっぱい':
+  $('dHead').textContent=opened?'100点！ ガイドなし が ひらいたよ！':st.ng&&score===100?'ガイドなしで 100点！ すごい！':score===100?'100点！ モンチ おなか いっぱい':
     st.grown.length?`${st.grown.join('、')} が できるように なった！`:
     prev!=null&&score>prev?`さいこう記録 こうしん！ あと${100-score}点で 100点`:
     `あと ${100-score}点で 100点！ もう一回 やってみる？`;
   $('dBest').textContent=Math.max(score,prev??0)+'点';$('dTime').textContent=sec+'秒';$('dCombo').textContent=st.maxc;
   $('dWords').innerHTML=st.list.map(x=>{const P=pat(x.w,x.p),cls=st.grown.includes(x.w)?'g':st.missed.has(x.w)?'m':'';return `<li class="${cls}">${[...x.w].map((c,k)=>P.has(k)?`<em>${esc(c)}</em>`:esc(c)).join('')}</li>`}).join('');
   const MODES=['見てうつ','オレンジをかくす','ぜんぶ耳で'];
-  const rec={t:stamp(),stage:s.chunk+' '+s.name,id:s.id,sc:score,mi:st.miss,sec,mode:MODES[mode],missed:[...st.missed],grown:st.grown.slice()};
+  const rec={t:stamp(),stage:s.chunk+' '+s.name+(st.ng?'［ガイドなし］':''),id:s.id+(st.ng?'-ng':''),sc:score,mi:st.miss,sec,mode:st.ng?'ガイドなし':MODES[mode],missed:[...st.missed],grown:st.grown.slice()};
   rlog.push(rec);if(rlog.length>300)rlog=rlog.slice(-300);save('pm-m-log',rlog);
   send(rec);
+  $('ngGo').hidden=st.ng||best[s.id]!==100;
   show('done');renderMenu();
   $('doneMon').firstElementChild.classList.add('eat');
 }
@@ -549,12 +563,12 @@ k.addEventListener('input',e=>{
 k.addEventListener('keydown',e=>{
   if(e.key==='Process'||e.isComposing){$('ime').hidden=false;return}
   if(/^[a-z]$/i.test(e.key))$('ime').hidden=true;
-  if(e.key==='Enter'&&st.screen==='done')start(st.n);
+  if(e.key==='Enter'&&st.screen==='done')start(st.n,st.ng);
   if(e.key==='Escape'&&st.screen!=='menu')show('menu');
 });
 document.addEventListener('keydown',e=>{if(document.activeElement!==k&&st.screen!=='menu'&&!e.target.closest?.('button'))focusK()});
 $('play').addEventListener('click',e=>{if(!e.target.closest('button'))focusK()});
-$('groups').addEventListener('click',e=>{const b=e.target.closest('.st');if(b)start(+b.dataset.n)});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.st,.ng');if(b)start(+b.dataset.n,!!b.dataset.ng)});
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;mode=+b.dataset.m;save('pm-m-mode',mode);renderMenu()});
 $('test').addEventListener('click',()=>{
   unlock();tone(660,.15);
@@ -572,7 +586,8 @@ $('test').addEventListener('click',()=>{
 }
 $('spk').addEventListener('click',()=>{say(cur().say);focusK()});
 $('quit').addEventListener('click',()=>{show('menu');renderMenu()});
-$('again').addEventListener('click',()=>start(st.n));
+$('again').addEventListener('click',()=>start(st.n,st.ng));
+$('ngGo').addEventListener('click',()=>start(st.n,true));
 $('back').addEventListener('click',()=>show('menu'));
 
 function boot(d){if(d&&d.best){best=d.best;hist=d.hist||hist;mode=d.mode??mode}renderMenu();show('menu');send()}

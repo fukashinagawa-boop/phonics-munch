@@ -42,6 +42,50 @@ h3 small{font-size:14px;font-weight:700;margin-left:8px}
 .st i{font-style:normal;font-weight:700;font-size:15px}
 .st i em{font:700 20px Fredoka,sans-serif;font-style:normal;color:var(--acc)}
 .st.next{background:var(--soft)}
+.rule{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:12px 16px;margin-top:6px}
+.rule p{margin:0 0 0 8px;font-weight:700;font-size:15px;flex:1 1 260px}
+.rule .pt{display:inline-grid;place-items:center;width:44px;animation:none}
+.rule .pt.b{width:auto;padding:0 10px}
+.path{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.6fr);gap:6px;align-items:center;position:relative}
+.path::before{content:"";position:absolute;left:8px;right:8px;top:50%;height:4px;background:var(--ink);opacity:.25;z-index:0}
+.pt{position:relative;z-index:1;height:44px;border-radius:12px;border:3px solid var(--ink);background:var(--card);color:var(--ink);font:700 18px/1 Fredoka,sans-serif;display:grid;place-items:center;padding:0}
+.pt.c{background:var(--ink);color:var(--bg)}
+.pt.o{background:var(--acc);color:#fff;border-color:var(--acc);animation:pulse 1.4s ease-in-out infinite}
+.pt.l{opacity:.4}
+.pt.b{background:#1d1b3a;color:#ffd23f;border-color:#1d1b3a;font-size:15px;letter-spacing:1px}
+.pt.b.o{background:#ff5a36;color:#fff;border-color:#1d1b3a}
+.pt.b.c{background:#ffd23f;color:#1d1b3a;border-color:#1d1b3a}
+.pt svg{width:22px;height:22px}
+body.bossmode{--bg:#1d1b3a;--ink:#fff4cf;--card:#2c2960;--soft:#3a3775;--mute:#8d88c9;background:radial-gradient(circle at 50% 0,#3b2f6e,#1d1b3a 60%)}
+.bossBox{display:grid;justify-items:center;gap:6px;margin-bottom:6px}
+.bhead{display:flex;align-items:center;gap:10px;width:min(100%,560px)}
+.bhead b{font:900 20px 'Zen Maru Gothic',sans-serif;color:#ffd23f;white-space:nowrap}
+.hp{flex:1;height:20px;border:3px solid #fff4cf;border-radius:99px;overflow:hidden;background:#3a3775}
+.hp i{display:block;height:100%;width:100%;background:#ff5a36;transition:width .25s}
+.hp i.low{background:#ffd23f}
+.boss svg{width:clamp(130px,24vw,210px);display:block;overflow:visible}
+.boss .bg{transform-origin:130px 180px}
+.boss.hit .bg{animation:bhit .3s}
+.boss.big .bg{animation:bbig .5s}
+.boss.atk .bg{animation:batk .45s}
+.boss.ko .bg{transform:rotate(-14deg) translateY(30px) scale(.9);opacity:.35;transition:all .9s}
+.boss .hurt{opacity:0}
+.boss.hit .hurt,.boss.big .hurt{animation:hurt .3s}
+.shot{position:fixed;z-index:50;font:700 34px/1 Fredoka,sans-serif;color:#fff;background:#ff5a36;border:3px solid #1d1b3a;border-radius:12px;padding:2px 10px;pointer-events:none}
+.dmg{position:fixed;z-index:51;font:900 30px Fredoka,sans-serif;color:#ffd23f;pointer-events:none;-webkit-text-stroke:2px #1d1b3a}
+.lvTag{text-align:center;margin:0 0 6px;font-weight:900;font-size:15px}
+.lvTag:empty{display:none}
+@keyframes pulse{50%{transform:scale(1.08)}}
+body.bossmode section{padding-top:10px}
+body.bossmode .arena{min-height:0;grid-template-columns:minmax(0,.7fr) minmax(0,2.2fr)}
+body.bossmode .mon svg{max-width:170px}
+body.bossmode .pic.txt{font-size:clamp(24px,4vw,34px)}
+body.bossmode .bar{margin-top:12px}
+body.bossmode .card{padding:16px}
+@keyframes bhit{25%{transform:translateX(-10px) rotate(-3deg)}75%{transform:translateX(10px) rotate(3deg)}}
+@keyframes bbig{30%{transform:scale(1.12,.86)}60%{transform:translateX(-14px) rotate(-6deg)}}
+@keyframes batk{40%{transform:scale(1.18) translateY(16px)}}
+@keyframes hurt{20%{opacity:.6}100%{opacity:0}}
 .stc{display:grid;gap:8px;align-content:start}
 .ng{background:var(--ink);color:var(--bg);border-radius:14px;min-height:44px;padding:8px 14px;font-weight:900;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .ng small{font-weight:700;font-size:13px;opacity:.85}
@@ -161,15 +205,13 @@ h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;fon
     <div class="mon" id="heroMon"></div>
     <div>
       <h1><span id="who2"></span>モンチに ことばを たべさせよう！</h1>
-      <p>1回5もん。1文字うつたびに フォニックスの音が 鳴るよ。ノーミスで <b class="en">100</b>点！</p>
+      <p>1回5もん。1文字うつたびに フォニックスの音が 鳴るよ。ゲートを こえて ボスを たおそう！</p>
     </div>
   </div>
 
-  <div class="modes" role="group" aria-label="むずかしさ">
-    <span>むずかしさ</span>
-    <button class="mode" type="button" data-m="0">見てうつ</button>
-    <button class="mode" type="button" data-m="1">オレンジを かくす</button>
-    <button class="mode" type="button" data-m="2">ぜんぶ 耳で</button>
+  <div class="rule">
+    <span class="pt c">1</span><span class="pt c">2</span><span class="pt o">3</span><span class="pt b">BOSS</span>
+    <p>ゲートを 100点で クリアすると つぎが ひらくよ。<br>さいごは ガイドなしの ボス たいけつ！</p>
   </div>
 
   <div id="groups"></div>
@@ -190,6 +232,11 @@ h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;fon
 </section>
 
 <section id="play" hidden>
+  <div class="bossBox" id="bossBox" hidden>
+    <div class="bhead"><b id="bName"></b><div class="hp"><i id="hpBar"></i></div><span id="hpTxt" class="en"></span></div>
+    <div class="boss" id="boss"></div>
+  </div>
+  <p class="lvTag" id="lvTag"></p>
   <div class="arena">
     <div class="mon" id="playMon"></div>
     <div class="card" id="card">
@@ -353,8 +400,16 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 function load(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
 function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
-let bestNG=load('pm-m-ng',{}),best=load('pm-m-best',{}),hist=load('pm-m-hist',{}),mode=load('pm-m-mode',0),rlog=load('pm-m-log',[]),queue=load('pm-m-q',[]);
+let bestNG=load('pm-m-ng',{}),best=load('pm-m-best',{}),hist=load('pm-m-hist',{}),mode=0,prog=load('pm-m-prog',null),rlog=load('pm-m-log',[]),queue=load('pm-m-q',[]);
 let who='',api='';
+if(!prog){prog={};for(const id of new Set([...Object.keys(best),...Object.keys(bestNG)]))prog[id]=[best[id]??null,null,null,bestNG[id]??null];save('pm-m-prog',prog)}
+const LV=[{k:'g1',n:'ゲート1',d:'見てうつ'},{k:'g2',n:'ゲート2',d:'オレンジが かくれる'},{k:'g3',n:'ゲート3',d:'ぜんぶ かくれる'},{k:'boss',n:'ボス',d:'ガイドなし'}];
+const BOSS=[['ガブドン','#ff5a36'],['トゲラ','#e0457b'],['モグゴン','#19a974'],['バリバリ','#f59e0b'],['ドロロン','#0ea5e9']];
+const pg=id=>prog[id]||[null,null,null,null];
+const isOpen=(id,k)=>k===0||pg(id)[k-1]===100;
+const nextLv=id=>{for(let k=0;k<4;k++)if(isOpen(id,k)&&pg(id)[k]!==100)return k;return 3};
+const LOCK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2" fill="currentColor"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+const CROWN='<svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="currentColor"/></svg>';
 const st={screen:'menu',n:0,list:[],i:0,pos:0,miss:0,wmiss:0,pmiss:0,combo:0,maxc:0,t0:0,lock:false,missed:new Set(),grown:[],shown:new Set()};
 
 function pat(w,p){
@@ -421,10 +476,14 @@ function tone(f,d,type,vol){try{if(!ac)return;const o=ac.createOscillator(),g=ac
 /* screens */
 function show(s){st.screen=s;for(const x of ['menu','play','done'])$(x).hidden=x!==s;renderStats()}
 function renderMenu(){
-  const card=(s,n)=>{const b=best[s.id],u=b===100,nb=bestNG[s.id];return `<div class="stc"><button class="st ${G.find(g=>g.k===s.g)?.nx?'next':''}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${b!=null?`さいこう <em>${b}</em> 点`:'まだ やってない'}</i></button>${u?`<button class="ng" type="button" data-n="${n}" data-ng="1">ガイドなしに ちょうせん<small>${nb!=null?`さいこう ${nb}点`:'NEW'}</small></button>`:`<p class="lock">100点で ガイドなし が ひらくよ</p>`}</div>`};
+  const card=(s,n)=>{const P=pg(s.id),nx=nextLv(s.id),done=P[3]===100;
+    const pts=LV.map((l,k)=>{const c=P[k]===100,o=isOpen(s.id,k)&&!c;const cls=['pt',k===3?'b':'',c?'c':o?'o':'l'].join(' ');
+      const inner=k===3?(c?CROWN:o?'BOSS':LOCK+'BOSS'):(c||o?String(k+1):LOCK);
+      return `<button class="${cls}" type="button" data-n="${n}" data-lv="${k}" aria-label="${l.n}${c?' クリア':o?'':' まだ ひらいていない'}">${inner}</button>`}).join('');
+    const msg=done?'ボスを たおした！ クラウン ゲット':`つぎ：<em>${LV[nx].n}</em>`;
+    return `<div class="stc"><button class="st ${G.find(g=>g.k===s.g)?.nx?'next':''}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${msg}</i></button><div class="path">${pts}</div></div>`};
   let nx=false;
   $('groups').innerHTML=G.map(g=>{const head=g.nx&&!nx?(nx=true,'<h2 class="lv">つぎのレベル</h2>'):'';return head+`<h3>${g.t}<small>${g.s}</small>${g.cur?'<mark>いま ここ</mark>':''}</h3><div class="stages">${S.map((s,n)=>s.g===g.k?card(s,n):'').join('')}</div>`}).join('');
-  for(const b of document.querySelectorAll('.mode'))b.setAttribute('aria-pressed',String(+b.dataset.m===mode));
   const g=Object.keys(hist).filter(w=>hist[w].ok);
   $('gN').textContent=g.length?g.length+'こ':'';
   $('gList').innerHTML=g.map(w=>`<li>${esc(w)}</li>`).join('');
@@ -434,8 +493,8 @@ function renderMenu(){
 function renderStats(){
   if(st.screen!=='play'){
     const g=Object.keys(hist).filter(w=>hist[w].ok).length;
-    const h=Object.values(best).filter(v=>v===100).length;
-    $('stats').innerHTML=`<span><b>100</b>点 ステージ <b>${h}</b></span><span>できるようになった <b>${g}</b></span>`;return;
+    const h=Object.values(prog).filter(a=>a[3]===100).length;
+    $('stats').innerHTML=`<span>たおした ボス <b>${h}</b></span><span>できるようになった <b>${g}</b></span>`;return;
   }
   const t=Math.floor((Date.now()-st.t0)/1000);
   $('stats').innerHTML=`<span>ミス <b>${st.miss}</b></span><span>コンボ <b>${st.combo}</b></span><span>タイム <b>${t}</b>秒</span>`;
@@ -450,9 +509,47 @@ function pick(s){
   return shuffle([...weak,...rest].slice(0,ROUND));
 }
 
-function start(n,ng){
+function bossSVG(c){return `<svg viewBox="0 0 260 200" aria-hidden="true"><ellipse cx="130" cy="190" rx="90" ry="9" fill="#000" opacity=".35"/>
+<g class="bg">
+<path d="M70 70L58 20L96 52ZM190 70L202 20L164 52Z" fill="#fff4cf" stroke="#1d1b3a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M92 44L104 14L118 40L130 8L142 40L156 14L168 44Z" fill="${c}" stroke="#1d1b3a" stroke-width="5" stroke-linejoin="round"/>
+<path d="M130 36C196 36 230 84 230 128C230 170 190 186 130 186C70 186 30 170 30 128C30 84 64 36 130 36Z" fill="${c}" stroke="#1d1b3a" stroke-width="6"/>
+<path d="M46 120C30 112 18 124 24 138C34 136 40 132 46 132ZM214 120C230 112 242 124 236 138C226 136 220 132 214 132Z" fill="${c}" stroke="#1d1b3a" stroke-width="5"/>
+<ellipse cx="130" cy="150" rx="62" ry="30" fill="#fff" opacity=".22"/>
+<path d="M66 82C80 66 100 60 116 60" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".4"/>
+<ellipse cx="98" cy="98" rx="20" ry="16" fill="#fff" stroke="#1d1b3a" stroke-width="5"/><ellipse cx="162" cy="98" rx="20" ry="16" fill="#fff" stroke="#1d1b3a" stroke-width="5"/>
+<circle cx="102" cy="101" r="8" fill="#1d1b3a"/><circle cx="158" cy="101" r="8" fill="#1d1b3a"/>
+<path d="M74 76L118 90M186 76L142 90" stroke="#1d1b3a" stroke-width="9" stroke-linecap="round"/>
+<path d="M78 130Q130 172 182 130Z" fill="#1d1b3a"/>
+<path d="M86 132L96 146L106 136L118 150L130 138L142 150L154 136L164 146L174 132Z" fill="#fff"/>
+<path class="hurt" d="M130 36C196 36 230 84 230 128C230 170 190 186 130 186C70 186 30 170 30 128C30 84 64 36 130 36Z" fill="#fff"/>
+</g></svg>`}
+function hpUpdate(){
+  if(st.lv!==3)return;
+  const tot=st.list.reduce((a,x)=>a+x.w.length,0),dmg=st.list.slice(0,st.i).reduce((a,x)=>a+x.w.length,0)+st.pos;
+  const r=Math.max(0,(tot-dmg)/tot);$('hpBar').style.width=(r*100)+'%';$('hpBar').classList.toggle('low',r<.3);$('hpTxt').textContent=(tot-dmg)+'/'+tot;
+}
+function bossFx(cls){const b=$('boss');b.classList.remove('hit','big','atk');void b.offsetWidth;b.classList.add(cls)}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function shoot(ch,big){
+  const m=$('playMon').getBoundingClientRect(),b=$('boss').getBoundingClientRect();
+  const done=()=>{bossFx(big?'big':'hit');const d=document.createElement('span');d.className='dmg';d.textContent=big?'ドカーン！':'-1';d.style.left=(b.left+b.width*(.4+Math.random()*.3))+'px';d.style.top=(b.top+b.height*.2)+'px';document.body.append(d);
+    (d.animate?d.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-40px)',opacity:0}],{duration:RM?10:700}):{}).onfinish=()=>d.remove();setTimeout(()=>d.remove(),900)};
+  if(RM||!document.body.animate){done();return}
+  const e=document.createElement('span');e.className='shot';e.textContent=ch;
+  const x0=m.left+m.width*.6,y0=m.top+m.height*.4;e.style.left=x0+'px';e.style.top=y0+'px';document.body.append(e);
+  const dx=b.left+b.width/2-x0,dy=b.top+b.height/2-y0;
+  e.animate([{transform:'translate(0,0) scale(.8) rotate(0)'},{transform:`translate(${dx}px,${dy}px) scale(1.3) rotate(360deg)`}],{duration:320,easing:'ease-in'}).onfinish=()=>{e.remove();done()};
+}
+function start(n,lv){
   unlock();
-  Object.assign(st,{n,ng:!!ng,list:pick(S[n]),i:0,miss:0,combo:0,maxc:0,t0:Date.now(),lock:false,missed:new Set(),grown:[]});
+  const s=S[n];if(lv==null)lv=nextLv(s.id);if(!isOpen(s.id,lv))lv=nextLv(s.id);
+  mode=Math.min(lv,2);
+  const bm=lv===3;document.body.classList.toggle('bossmode',bm);$('bossBox').hidden=!bm;
+  $('lvTag').textContent=bm?'':`${LV[lv].n}　${LV[lv].d}`;
+  if(bm){const [bn,bc]=BOSS[n%BOSS.length];$('bName').textContent=bn+' Lv.'+(n+1);$('boss').innerHTML=bossSVG(bc);$('boss').className='boss'}
+  scrollTo(0,0);
+  Object.assign(st,{n,lv,ng:bm,koDone:false,list:pick(S[n]),i:0,miss:0,combo:0,maxc:0,t0:Date.now(),lock:false,missed:new Set(),grown:[]});
   show('play');word();focusK();
 }
 function cur(){return st.list[st.i]}
@@ -463,7 +560,7 @@ function word(){
   $('tip').innerHTML=w.tip;$('tip').hidden=ng||!w.tip;
   $('bd').hidden=ng||!w.bd;
   $('card').classList.toggle('ngm',ng);$('hintP').hidden=ng;$('ngP').hidden=!ng;
-  tiles();dots();say(w.say);
+  tiles();dots();hpUpdate();say(w.say);
   $('playMon').firstElementChild.classList.remove('eat');
 }
 function tiles(bad){
@@ -487,6 +584,8 @@ function key(c){
     const {out,grp}=snd(w,it.p,it.snd),s=out[st.pos],g=grp.find(x=>x[1]===st.pos);
     st.pos++;
     if(s){say(s);if(g)popUp(w.slice(g[0],g[1]+1))}else tone(520+st.pos*60,.07);
+    if(st.lv===3)shoot(c,st.pos===w.length);
+    hpUpdate();
     if(st.pos===w.length)wordDone();else tiles();
   }else{
     const at=st.pos;st.pm[at]=(st.pm[at]||0)+1;
@@ -496,7 +595,8 @@ function key(c){
     if(bdHit&&!st.ng){$('bd').hidden=false;popUp(want==='b'?'b は ぼうが ひだり':'d は ぼうが みぎ',true)}
     if(st.pm[at]>=2&&!st.ng){st.shown.add(at);say(L[want]||want)}
     st.pos=0;
-    if(!bdHit||st.ng)popUp('さいしょから！',true);
+    if(st.lv===3){bossFx('atk');popUp('ボスが かいふく！ さいしょから',true);hpUpdate()}
+    else if(!bdHit)popUp('さいしょから！',true);
     tiles(at);
     const card=$('card');card.classList.remove('wob');void card.offsetWidth;card.classList.add('wob');
   }
@@ -529,30 +629,32 @@ function renderSync(){
   el.textContent=!api?'この きろくは この たんまつの中だけに あります。':queue.length?`せんせいへ まだ おくれていない きろく：${queue.length}回（つぎに あそんだときに おくるよ）`:'きろくは せんせいにも とどいているよ。';
 }
 function renderLog(){
-  const rows=S.flatMap(s=>[[s,''],[s,'-ng']]).map(([s,v])=>{const r=rlog.filter(x=>x.id===s.id+v);if(!r.length)return '';
+  const rows=S.flatMap(s=>LV.map((l,k)=>[s,l,k])).map(([s,l,k])=>{const r=rlog.filter(x=>x.id===s.id+'-'+l.k||(k===0&&x.id===s.id)||(k===3&&x.id===s.id+'-ng'));if(!r.length)return '';
     const last=r.slice(-8);
-    return `<div class="lr"><span>${esc(s.chunk)}${v?' <mark class="ngb">ガイドなし</mark>':''}<br><small>${s.name}</small></span><span>${r.length}回</span><span><b>${(v?bestNG:best)[s.id]??'-'}</b>点</span><span class="spark" title="さいきんの点数">${last.map(x=>`<i class="${x.sc===100?'f':''}" style="height:${Math.max(6,x.sc)}%"></i>`).join('')}</span></div>`}).join('');
+    return `<div class="lr"><span>${esc(s.chunk)} <mark class="ngb">${l.n}</mark><br><small>${s.name}</small></span><span>${r.length}回</span><span><b>${pg(s.id)[k]??'-'}</b>点</span><span class="spark" title="さいきんの点数">${last.map(x=>`<i class="${x.sc===100?'f':''}" style="height:${Math.max(6,x.sc)}%"></i>`).join('')}</span></div>`}).join('');
   $('logT').innerHTML=rows?`<div class="lr h"><span>ステージ</span><span>あそんだ</span><span>さいこう</span><span>さいきんの 点数（オレンジ＝100点）</span></div>`+rows:'<p class="empty">まだ きろくが ないよ。1回 あそぶと ここに 出てくるよ。</p>';
   renderSync();
 }
 function finish(){
+  if(st.lv===3&&!st.koDone){st.koDone=true;st.lock=true;$('boss').classList.add('ko');popUp('ボスを たおした！',true);tone(523,.15);setTimeout(()=>tone(659,.15),150);setTimeout(()=>tone(784,.3),300);setTimeout(finish,1700);return}
+  document.body.classList.remove('bossmode');
   const s=S[st.n],sec=Math.round((Date.now()-st.t0)/1000);
   const letters=st.list.reduce((a,x)=>a+x.w.length,0);
   const score=Math.max(0,Math.round(letters/(letters+st.miss)*100));
-  const B=st.ng?bestNG:best,prev=B[s.id],opened=!st.ng&&score===100&&prev!==100;
-  if(prev==null||score>prev){B[s.id]=score;save(st.ng?'pm-m-ng':'pm-m-best',B)}
+  const P=pg(s.id).slice(),prev=P[st.lv],opened=st.lv<3&&score===100&&prev!==100;
+  if(prev==null||score>prev){P[st.lv]=score;prog[s.id]=P;save('pm-m-prog',prog)}
   $('dScore').innerHTML=`${score}<small>点</small>`;
-  $('dHead').textContent=opened?'100点！ ガイドなし が ひらいたよ！':st.ng&&score===100?'ガイドなしで 100点！ すごい！':score===100?'100点！ モンチ おなか いっぱい':
+  $('dHead').textContent=st.lv===3?(score===100?'ボスに かんぜん しょうり！ クラウン ゲット':`ボスを たおした！ ノーミスで クラウン。あと ${100-score}点`):opened?`100点！ ${LV[st.lv+1].n} が ひらいたよ！`:score===100?'100点！ モンチ おなか いっぱい':
     st.grown.length?`${st.grown.join('、')} が できるように なった！`:
     prev!=null&&score>prev?`さいこう記録 こうしん！ あと${100-score}点で 100点`:
     `あと ${100-score}点で 100点！ もう一回 やってみる？`;
   $('dBest').textContent=Math.max(score,prev??0)+'点';$('dTime').textContent=sec+'秒';$('dCombo').textContent=st.maxc;
   $('dWords').innerHTML=st.list.map(x=>{const P=pat(x.w,x.p),cls=st.grown.includes(x.w)?'g':st.missed.has(x.w)?'m':'';return `<li class="${cls}">${[...x.w].map((c,k)=>P.has(k)?`<em>${esc(c)}</em>`:esc(c)).join('')}</li>`}).join('');
-  const MODES=['見てうつ','オレンジをかくす','ぜんぶ耳で'];
-  const rec={t:stamp(),stage:s.chunk+' '+s.name+(st.ng?'［ガイドなし］':''),id:s.id+(st.ng?'-ng':''),sc:score,mi:st.miss,sec,mode:st.ng?'ガイドなし':MODES[mode],missed:[...st.missed],grown:st.grown.slice()};
+  const rec={t:stamp(),stage:s.chunk+' '+s.name+'［'+LV[st.lv].n+'］',id:s.id+'-'+LV[st.lv].k,sc:score,mi:st.miss,sec,mode:LV[st.lv].n,missed:[...st.missed],grown:st.grown.slice()};
   rlog.push(rec);if(rlog.length>300)rlog=rlog.slice(-300);save('pm-m-log',rlog);
   send(rec);
-  $('ngGo').hidden=st.ng||best[s.id]!==100;
+  const nxt=st.lv<3&&pg(s.id)[st.lv]===100;$('ngGo').hidden=!nxt;if(nxt)$('ngGo').textContent=st.lv===2?'ボスに ちょうせん！':`${LV[st.lv+1].n}へ すすむ`;
+  $('dBest').textContent=(pg(s.id)[st.lv]??score)+'点';
   show('done');renderMenu();
   $('doneMon').firstElementChild.classList.add('eat');
 }
@@ -570,13 +672,14 @@ k.addEventListener('input',e=>{
 k.addEventListener('keydown',e=>{
   if(e.key==='Process'||e.isComposing){$('ime').hidden=false;return}
   if(/^[a-z]$/i.test(e.key))$('ime').hidden=true;
-  if(e.key==='Enter'&&st.screen==='done')start(st.n,st.ng);
+  if(e.key==='Enter'&&st.screen==='done')start(st.n,st.lv);
   if(e.key==='Escape'&&st.screen!=='menu')show('menu');
 });
 document.addEventListener('keydown',e=>{if(document.activeElement!==k&&st.screen!=='menu'&&!e.target.closest?.('button'))focusK()});
 $('play').addEventListener('click',e=>{if(!e.target.closest('button'))focusK()});
-$('groups').addEventListener('click',e=>{const b=e.target.closest('.st,.ng');if(b)start(+b.dataset.n,!!b.dataset.ng)});
-document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;mode=+b.dataset.m;save('pm-m-mode',mode);renderMenu()});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.st,.pt');if(!b)return;
+  if(b.classList.contains('l')){b.animate?.([{transform:'translateX(-4px)'},{transform:'translateX(4px)'},{transform:'none'}],{duration:240});return}
+  start(+b.dataset.n,b.dataset.lv!=null?+b.dataset.lv:undefined)});
 $('test').addEventListener('click',()=>{
   unlock();tone(660,.15);
   const ok=say('Hello! Phonics Munch.');
@@ -592,9 +695,9 @@ $('test').addEventListener('click',()=>{
   if(who){$('who1').textContent=who+'の ';$('who2').textContent=who+'、';document.title='Phonics Munch for '+who}
 }
 $('spk').addEventListener('click',()=>{say(cur().say);focusK()});
-$('quit').addEventListener('click',()=>{show('menu');renderMenu()});
-$('again').addEventListener('click',()=>start(st.n,st.ng));
-$('ngGo').addEventListener('click',()=>start(st.n,true));
+$('quit').addEventListener('click',()=>{document.body.classList.remove('bossmode');show('menu');renderMenu()});
+$('again').addEventListener('click',()=>start(st.n,st.lv));
+$('ngGo').addEventListener('click',()=>start(st.n,st.lv+1));
 $('back').addEventListener('click',()=>show('menu'));
 
 function boot(d){if(d&&d.best){best=d.best;hist=d.hist||hist;mode=d.mode??mode}renderMenu();show('menu');send()}

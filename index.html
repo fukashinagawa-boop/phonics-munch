@@ -209,7 +209,7 @@ h3 small{font-size:14px;font-weight:700;margin-left:8px}
     <div class="dots" id="dots"></div>
     <button class="btn" id="quit" type="button">やめる</button>
   </div>
-  <p class="hint">キーボードが出ないときは カードを タップしてね。2回まちがえたら 文字が 出てくるよ。</p>
+  <p class="hint">キーボードが出ないときは カードを タップしてね。まちがえたら その ことばの さいしょから。おなじ ところで 2回 まちがえたら 文字が 出てくるよ。</p>
   <p class="ime" id="ime" hidden>かな入力になってるよ！「英数」キーを おしてから タイプしてね</p>
 </section>
 
@@ -375,7 +375,7 @@ function start(n){
 }
 function cur(){return st.list[st.i]}
 function word(){
-  const w=cur();st.pos=0;st.wmiss=0;st.pmiss=0;st.lock=false;st.shown=new Set();
+  const w=cur();st.pos=0;st.wmiss=0;st.pm={};st.lock=false;st.shown=new Set();
   $('pic').textContent=w.e;$('ja').textContent=w.j;
   $('tip').innerHTML=w.tip;$('tip').hidden=!w.tip;
   $('bd').hidden=!w.bd;
@@ -385,7 +385,7 @@ function word(){
 function tiles(bad){
   const w=cur(),P=pat(w.w,w.p);
   $('word').innerHTML=[...w.w].map((c,k)=>{
-    const p=P.has(k),cls=['t',p?'p':'',k<st.pos?'d':'',k===st.pos?'c':'',k===st.pos&&bad?'x':''].join(' ');
+    const p=P.has(k),cls=['t',p?'p':'',k<st.pos?'d':'',k===st.pos?'c':'',k===bad?'x':''].join(' ');
     const hid=k>=st.pos&&!st.shown.has(k)&&(mode===2||(mode===1&&p));
     return `<span class="${cls}">${hid?'?':esc(c)}</span>`;
   }).join('');
@@ -401,15 +401,19 @@ function key(c){
   if(c===' '){say(it.say);return}
   if(c===w[st.pos]){
     const {out,grp}=snd(w,it.p),s=out[st.pos],g=grp.find(x=>x[1]===st.pos);
-    st.pos++;st.pmiss=0;
+    st.pos++;
     if(s){say(s);if(g)popUp(w.slice(g[0],g[1]+1))}else tone(520+st.pos*60,.07);
     if(st.pos===w.length)wordDone();else tiles();
   }else{
-    st.miss++;st.wmiss++;st.pmiss++;st.combo=0;st.missed.add(w);tone(300,.12,'sine',.08);
+    const at=st.pos;st.pm[at]=(st.pm[at]||0)+1;
+    st.miss++;st.wmiss++;st.combo=0;st.missed.add(w);tone(300,.12,'sine',.08);
     const want=w[st.pos];
-    if((want==='b'&&c==='d')||(want==='d'&&c==='b')){$('bd').hidden=false;popUp(want==='b'?'b は ぼうが ひだり':'d は ぼうが みぎ',true)}
-    if(st.pmiss>=2){st.shown.add(st.pos);say(L[want]||want)}
-    tiles(true);
+    const bdHit=(want==='b'&&c==='d')||(want==='d'&&c==='b');
+    if(bdHit){$('bd').hidden=false;popUp(want==='b'?'b は ぼうが ひだり':'d は ぼうが みぎ',true)}
+    if(st.pm[at]>=2){st.shown.add(at);say(L[want]||want)}
+    st.pos=0;
+    if(!bdHit)popUp('さいしょから！',true);
+    tiles(at);
     const card=$('card');card.classList.remove('wob');void card.offsetWidth;card.classList.add('wob');
   }
   renderStats();

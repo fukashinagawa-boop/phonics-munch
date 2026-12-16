@@ -76,6 +76,12 @@ body.bossmode{--bg:#1d1b3a;--ink:#fff4cf;--card:#2c2960;--soft:#3a3775;--mute:#8
 .lvTag{text-align:center;margin:0 0 6px;font-weight:900;font-size:15px}
 .lvTag:empty{display:none}
 @keyframes pulse{50%{transform:scale(1.08)}}
+.word.sent{gap:10px clamp(12px,2.4vw,22px);margin:4px 0 12px}
+.word.sent .tk{display:inline-flex;align-items:flex-end;gap:3px}
+.word.sent .t{font-size:clamp(20px,4.2vw,34px);min-width:.8em;padding:5px 2px 6px;border-radius:8px;border-bottom-width:4px}
+.word.sent .t.u{color:transparent;background:var(--soft);border-bottom-color:var(--mute)}
+.word.sent .pn{font:700 clamp(20px,4.2vw,34px)/1 Fredoka,sans-serif;color:var(--ink);padding-bottom:8px}
+.word.sent .tk.now{outline:3px solid var(--acc);outline-offset:4px;border-radius:10px}
 body.bossmode section{padding-top:10px}
 body.bossmode .arena{min-height:0;grid-template-columns:minmax(0,.7fr) minmax(0,2.2fr)}
 body.bossmode .mon svg{max-width:170px}
@@ -324,76 +330,259 @@ const G=[
  {k:'sf2',t:'Sounds Fun 2',s:'みじかい母音',cur:1},
  {k:'sf3',t:'Sounds Fun 3',s:'ながい母音・2文字の音'},
  {k:'jr',t:'英検Jr. ブロンズ',s:'つづりの れんしゅう',cur:1},
+ {k:'ort1',t:'ORT',s:'Level 1'},
  {k:'ort',t:'ORT',s:'Level 1+・2',cur:1},
  {k:'toku',t:'とっくん',s:'まちがえやすい ところ'},
  {k:'silver',t:'英検Jr. シルバー',s:'つぎのレベル',nx:1},
  {k:'sf4',t:'Sounds Fun 4',s:'つぎのレベル',nx:1},
+ {k:'ort3',t:'ORT Level 3',s:'つぎのレベル',nx:1},
  {k:'ort4',t:'ORT Level 4',s:'つぎのレベル',nx:1},
+ {k:'ort5',t:'ORT Level 5',s:'つぎのレベル',nx:1},
  {k:'g5',t:'英検5級',s:'チャレンジ',nx:1}
 ];
 const RAW=[
  {id:'abc',g:'sf1',chunk:'A–Z',name:'Sounds Fun 1 ウォーミングアップ',tip:'さいしょの音の 文字を うとう',
   w:'a a 🍎 りんご apple|b b 👜 かばん bag|c c ☕ カップ cup|d d 🐶 いぬ dog|e e 🐘 ぞう elephant|f f 🪭 せんす fan|g g 🐐 やぎ goat|h h 🎩 ぼうし hat|i i 🖋️ インク ink|j j 🚙 ジープ jeep|k k 🪁 たこ kite|l l 💡 ランプ lamp|m m 🌙 つき moon|n n 🪺 す nest|o o 🐙 たこ octopus|p p 🐷 ぶた pig|q q 👸 じょおう queen|r r 🐰 うさぎ rabbit|s s ☀️ たいよう sun|t t 🐯 とら tiger|u u ☂️ かさ umbrella|v v 🎻 バイオリン violin|w w 🪟 まど window|y y ⛵ ヨット yacht|z z 🦓 しまうま zebra'},
- {id:'sf2a',g:'sf2',chunk:'a',name:'Unit 1–2　-an -at -ap -ag -am -ad',tip:'<span class="en">a</span> は ア（口を よこに ひらいて）',
-  w:'can a 🥫 かん|fan a 🪭 せんす|man a 👨 おとこの人|van a 🚐 バン|cat a 🐱 ねこ|hat a 🎩 ぼうし|bat a 🦇 こうもり|rat a 🐀 ねずみ|cap a 🧢 ぼうし|map a 🗺️ ちず|bag a 👜 かばん|tag a 🏷️ ふだ|ham a 🍖 ハム|jam a 🍯 ジャム|dad a 👨 おとうさん|sad a 😢 かなしい'},
+ {id:'sf1b',g:'sf1',chunk:'A–E',name:'Unit 1–2　Aa Bb Cc Dd Ee の ことば',tip:'オレンジは さいしょの 文字。音を いいながら うとう',
+  w:'apple a 🍎 りんご|ant a 🐜 あり|ax a 🪓 おの|alligator a+or=er 🐊 ワニ|bag b 👜 かばん|banana b 🍌 バナナ|bear b+ea=air 🐻 くま|bat b 🦇 こうもり|cup c ☕ カップ|cat c 🐱 ねこ|cake c+a_e 🎂 ケーキ|can c 🥫 かん|dog d 🐶 いぬ|dish d 🍽️ さら|duck d 🦆 あひる|dinosaur d+i=eye+o=uh 🦕 きょうりゅう|elephant e+ph=fff 🐘 ぞう|egg e 🥚 たまご|elevator e+a=ay+or=er 🛗 エレベーター|elbow e 💪 ひじ'},
+ {id:'sf1c',g:'sf1',chunk:'F–I',name:'Unit 2–3　Ff Gg Hh Ii の ことば',tip:'オレンジは さいしょの 文字。音を いいながら うとう',
+  w:'fan f 🪭 せんす|fox f 🦊 きつね|frog f 🐸 かえる|fish f 🐟 さかな|goat g 🐐 やぎ|gum g 🍬 ガム|gorilla g 🦍 ゴリラ|guitar g+ui=ih 🎸 ギター|hat h 🎩 ぼうし|hen h 🐔 めんどり|house h 🏠 いえ|hill h ⛰️ おか|ink i 🖋️ インク|iguana i+u=wuh 🦎 イグアナ|igloo i 🛖 かまくら|italy i 🇮🇹 イタリア'},
+ {id:'sf1d',g:'sf1',chunk:'J–N',name:'Unit 4–5　Jj Kk Ll Mm Nn の ことば',tip:'オレンジは さいしょの 文字。音を いいながら うとう',
+  w:'jeep j 🚙 ジープ|jam j 🍯 ジャム|jet j ✈️ ジェットき|jar j 🫙 びん|kite k+i_e 🪁 たこ|key k 🔑 かぎ|king k 🤴 おうさま|kangaroo k+ar=ruh 🦘 カンガルー|lamp l 💡 ランプ|lion l+i=eye+o=uh 🦁 ライオン|leg l 🦵 あし|lemon l+o=uh 🍋 レモン|moon m 🌙 つき|monkey m+o=uh 🐒 さる|mop m 🧹 モップ|man m 👨 おとこの人|nest n 🪺 す|nine n+i_e 9️⃣ 9|nose n+o_e 👃 はな|net n 🥅 ネット'},
+ {id:'sf1e',g:'sf1',chunk:'O–R',name:'Unit 5–6　Oo Pp Qq Rr の ことば',tip:'オレンジは さいしょの 文字。<span class="en">qu</span>=クワ',
+  w:'owl ow=ow 🦉 ふくろう|octopus o 🐙 たこ|ox o 🐂 うし|ostrich o 🐦 ダチョウ|pig p 🐷 ぶた|pen p 🖊️ ペン|pizza p+zz=ts 🍕 ピザ|pot p 🍲 なべ|queen qu 👸 じょおう|question qu+ti=chuh+o=uh ❓ しつもん|quiz qu 💯 クイズ|quilt qu 🛏️ キルト|ring r 💍 ゆびわ|rabbit r 🐰 うさぎ|rug r 🟫 じゅうたん|rocket r 🚀 ロケット'},
+ {id:'sf1f',g:'sf1',chunk:'S–V',name:'Unit 7–8　Ss Tt Uu Vv の ことば',tip:'オレンジは さいしょの 文字。音を いいながら うとう',
+  w:'sun s ☀️ たいよう|sub s - せんすいかん|spoon s 🥄 スプーン|snake s+a_e 🐍 へび|tiger t+i=eye 🐯 とら|tub t 🛁 おけ|ten t 🔟 10|tie t 👔 ネクタイ|umbrella u+mb= ☂️ かさ|up u ⬆️ うえ|under u ⬇️ した|umpire u+i_e 🧑‍⚖️ しんぱん|violin v+o=uh 🎻 バイオリン|vest v 🦺 ベスト|vet v 🩺 じゅうい|van v 🚐 バン'},
+ {id:'sf1g',g:'sf1',chunk:'W–Z',name:'Unit 8–9　Ww Xx Yy Zz の ことば',tip:'オレンジの 文字の 音を いいながら うとう。<span class="en">x</span> は おわりに くるよ',
+  w:'window w 🪟 まど|wig w 💇 かつら|wet w 💦 ぬれた|watermelon w+o=uh 🍉 すいか|box x 📦 はこ|six x 6️⃣ 6|yacht y+!ch ⛵ ヨット|yellow y 💛 きいろ|yak y 🐃 ヤク|yarn y 🧶 けいと|zebra z+e=ee 🦓 しまうま|zipper z 🤐 ファスナー|zoo z 🦁 どうぶつえん|zero z+er=eer+o=oh 0️⃣ ゼロ'},
+ {id:'sf2a',g:'sf2',chunk:'a',name:'Unit 1　-an -at -ap',tip:'<span class="en">a</span> は ア（口を よこに ひらいて）',
+  w:'can a 🥫 かん|fan a 🪭 せんす|man a 👨 おとこの人|van a 🚐 バン|cat a 🐱 ねこ|hat a 🎩 ぼうし|bat a 🦇 こうもり|rat a 🐀 ねずみ|cap a 🧢 ぼうし|map a 🗺️ ちず|nap a 😴 ひるね|tap a 🚰 じゃぐち'},
+ {id:'sf2a2',g:'sf2',chunk:'a',name:'Unit 2　-ag -am -ad',tip:'<span class="en">a</span> は ア（口を よこに ひらいて）',
+  w:'bag a 👜 かばん|tag a 🏷️ ふだ|rag a 🧽 ぞうきん|wag a 🐕 しっぽを ふる|ham a 🍖 ハム|jam a 🍯 ジャム|ram a 🐏 おひつじ|dam a 🏞️ ダム|dad a 👨 おとうさん|sad a 😢 かなしい|mad a 😠 おこった|bad a 👎 わるい'},
  {id:'sf2e',g:'sf2',chunk:'e',name:'Unit 3–4　-et -eg -en -ell -ed',tip:'<span class="en">e</span> は エ',
-  w:'net e 🥅 ネット|jet e ✈️ ジェットき|wet e 💦 ぬれた|pet e 🐕 ペット|leg e 🦵 あし|egg e 🥚 たまご|bed e 🛏️ ベッド|bell e 🔔 ベル|hen e 🐔 めんどり|pen e 🖊️ ペン|men e 👬 おとこの人たち|ten e 🔟 10|red e 🟥 あか|vet e 🩺 じゅうい'},
- {id:'sf2i',g:'sf2',chunk:'i',name:'Unit 5–6　-ig -in -it -ix -ip -id -ish',tip:'<span class="en">i</span> は イ',
-  w:'big i 🐘 おおきい|dig i ⛏️ ほる|pig i 🐷 ぶた|wig i 💇 かつら|pin i 📌 ピン|fin i 🦈 ひれ|sit i 🪑 すわる|six i 6️⃣ 6|mix i 🥣 まぜる|lip i 👄 くちびる|kid i 🧒 こども|lid i 🫙 ふた|fish i 🐟 さかな|dish i 🍽️ さら|win i 🏆 かつ'},
+  w:'net e 🥅 ネット|jet e ✈️ ジェットき|wet e 💦 ぬれた|pet e 🐕 ペット|vet e 🩺 じゅうい|bet e 🎲 かける|leg e 🦵 あし|beg e 🙏 おねがいする|egg e 🥚 たまご|hen e 🐔 めんどり|pen e 🖊️ ペン|men e 👬 おとこの人たち|ten e 🔟 10|bell e 🔔 ベル|sell e 🏷️ うる|well e 🪣 いど|yell e 📣 さけぶ|bed e 🛏️ ベッド|red e 🟥 あか|wed e 💒 けっこんする'},
+ {id:'sf2i',g:'sf2',chunk:'i',name:'Unit 5–6　-ig -in -it -ix -ip -id -ib -ish',tip:'<span class="en">i</span> は イ',
+  w:'big i 🐘 おおきい|dig i ⛏️ ほる|pig i 🐷 ぶた|wig i 💇 かつら|pin i 📌 ピン|fin i 🦈 ひれ|win i 🏆 かつ|bin i 🗑️ ごみばこ|sit i 🪑 すわる|hit i ⚾ うつ|six i 6️⃣ 6|mix i 🥣 まぜる|lip i 👄 くちびる|tip i ✏️ さき|hip i - こし|rip i 📄 やぶる|kid i 🧒 こども|lid i 🫙 ふた|bib i 👶 よだれかけ|rib i 🍖 あばらぼね|fish i 🐟 さかな|dish i 🍽️ さら'},
  {id:'sf2o',g:'sf2',chunk:'o',name:'Unit 7–8　-ot -og -od -op -ob -ox',tip:'<span class="en">o</span> は オ（口を たてに あけて）',
-  w:'pot o 🍲 なべ|hot o 🔥 あつい|dot o ⚫ てん|log o 🪵 まるた|dog o 🐶 いぬ|fog o 🌫️ きり|jog o 🏃 ジョギング|box o 📦 はこ|fox o 🦊 きつね|ox o 🐂 うし|mop o 🧹 モップ|hop o 🐇 はねる|top o 🔝 てっぺん|job o 💼 しごと'},
+  w:'pot o 🍲 なべ|hot o 🔥 あつい|dot o ⚫ てん|cot o 🛏️ ベビーベッド|log o 🪵 まるた|dog o 🐶 いぬ|fog o 🌫️ きり|jog o 🏃 ジョギング|rod o 🎣 つりざお|nod o 🙂 うなずく|mop o 🧹 モップ|hop o 🐇 はねる|top o 🔝 てっぺん|cop o 👮 おまわりさん|rob o 🦹 ぬすむ|job o 💼 しごと|box o 📦 はこ|fox o 🦊 きつね|ox o 🐂 うし'},
  {id:'sf2u',g:'sf2',chunk:'u',name:'Unit 9–10　-un -ub -ug -ut -up -um -ud',tip:'<span class="en">u</span> は ア（のどの おくで みじかく）',
-  w:'sun u ☀️ たいよう|bun u 🍞 まるいパン|bug u 🐛 むし|mug u ☕ マグカップ|hug u 🤗 だきしめる|cub u 🐻 こぐま|tub u 🛁 おけ|cup u ☕ カップ|pup u 🐶 こいぬ|gum u 🍬 ガム|mud u 🟤 どろ|nut u 🥜 ナッツ|hut u 🛖 こや|cut u ✂️ きる|up u ⬆️ うえ'},
- {id:'sf3ai',g:'sf3',chunk:'a_e i_e',name:'Unit 1–2　ながい a・i（マジック e）',tip:'さいごの <span class="en">e</span> は よまない！ <span class="en">a</span>=エイ <span class="en">i</span>=アイ',
-  w:'cake a_e 🎂 ケーキ|bake a_e 🧁 やく|cave a_e 🕳️ どうくつ|wave a_e 🌊 なみ|game a_e 🎮 ゲーム|name a_e 📛 なまえ|gate a_e ⛩️ もん|tape a_e 📼 テープ|cape a_e 🦸 マント|kite i_e 🪁 たこ|bike i_e 🚲 じてんしゃ|five i_e 5️⃣ 5|nine i_e 9️⃣ 9|pine i_e 🌲 まつ|dive i_e 🤿 もぐる|like i_e 👍 すき'},
+  w:'sun u ☀️ たいよう|bun u 🍞 まるいパン|nun u - しゅうどうじょ|sub u - せんすいかん|tub u 🛁 おけ|rub u 🧼 こする|cub u 🐻 こぐま|bug u 🐛 むし|mug u ☕ マグカップ|rug u 🟫 じゅうたん|hug u 🤗 だきしめる|hut u 🛖 こや|nut u 🥜 ナッツ|cut u ✂️ きる|up u ⬆️ うえ|cup u ☕ カップ|pup u 🐶 こいぬ|gum u 🍬 ガム|hum u 🎶 はなうた|mud u 🟤 どろ|bud u 🌱 つぼみ'},
+ {id:'sf3ai',g:'sf3',chunk:'a_e',name:'Unit 1　ながい a（マジック e）',tip:'さいごの <span class="en">e</span> は よまない！ <span class="en">a</span>=エイ',
+  w:'cape a_e 🦸 マント|tape a_e 📼 テープ|cake a_e 🎂 ケーキ|bake a_e 🧁 やく|cane a_e 🦯 つえ|mane a_e 🦁 たてがみ|cave a_e 🕳️ どうくつ|wave a_e 🌊 なみ|game a_e 🎮 ゲーム|name a_e 📛 なまえ|gate a_e ⛩️ もん|hate a_e 😤 きらい'},
+ {id:'sf3i',g:'sf3',chunk:'i_e',name:'Unit 2　ながい i（マジック e）',tip:'さいごの <span class="en">e</span> は よまない！ <span class="en">i</span>=アイ',
+  w:'nine i_e 9️⃣ 9|pine i_e 🌲 まつ|fine i_e 🙆 げんき|vine i_e 🌿 つる|like i_e 👍 すき|bike i_e 🚲 じてんしゃ|five i_e 5️⃣ 5|dive i_e 🤿 もぐる|kite i_e 🪁 たこ|bite i_e 😬 かむ|ripe i_e 🍌 じゅくした|wipe i_e 🧻 ふく'},
  {id:'sf3ou',g:'sf3',chunk:'o_e u_e',name:'Unit 3–4　ながい o・u（マジック e）',tip:'さいごの <span class="en">e</span> は よまない！ <span class="en">o</span>=オウ <span class="en">u</span>=ユー',
-  w:'nose o_e 👃 はな|bone o_e 🦴 ほね|cone o_e 🍦 コーン|rope o_e 🪢 ロープ|hole o_e 🕳️ あな|note o_e 📝 メモ|vote o_e 🗳️ とうひょう|hope o_e 🙏 ねがう|cube u_e 🧊 キューブ|tube u_e 🧪 つつ|cute u_e 🥰 かわいい|tune u_e 🎵 メロディー|mule u_e 🫏 ラバ|huge u_e+g=juh 🐳 とても大きい|dune u_e 🏜️ さきゅう'},
+  w:'note o_e 📝 メモ|vote o_e 🗳️ とうひょう|bone o_e 🦴 ほね|cone o_e 🍦 コーン|hope o_e 🙏 ねがう|rope o_e 🪢 ロープ|hose o_e - ホース|nose o_e 👃 はな|pole o_e - ぼう|mole o_e - もぐら|hole o_e 🕳️ あな|robe o_e 👘 ガウン|tube u_e 🧪 つつ|cube u_e 🧊 キューブ|cute u_e 🥰 かわいい|mute u_e 🔇 おとを けす|dune u_e 🏜️ さきゅう|june u_e 📅 6がつ|tune u_e 🎵 メロディー|mule u_e 🫏 ラバ|huge u_e+g=juh 🐳 とても大きい'},
  {id:'sf3sh',g:'sf3',chunk:'sh ch th wh',name:'Unit 5–6　2文字で 1つの音',tip:'<span class="en">sh</span>=シュッ <span class="en">ch</span>=チッ <span class="en">th</span>=したを かるく かんで <span class="en">wh</span>=ウ',
-  w:'fish sh 🐟 さかな|ship sh 🚢 ふね|shop sh 🏪 おみせ|shell sh 🐚 かいがら|dish sh 🍽️ さら|shine sh ✨ ひかる|chop ch 🔪 きざむ|rich ch 💰 おかねもち|lunch ch 🍱 ランチ|bench ch 🪑 ベンチ|bath th 🛁 おふろ|math th ➕ さんすう|thick th 📚 あつい|white wh+i_e ⬜ しろ|whale wh+a_e 🐋 くじら'},
- {id:'sf3bl',g:'sf3',chunk:'bl cr fr',name:'Unit 7–8　2つの音を つなげる',tip:'2つの 子音を つなげて いっきに よもう <span class="en">fl</span>=フル <span class="en">fr</span>=フル',
-  w:'flag fl 🚩 はた|plane pl ✈️ ひこうき|black bl ⬛ くろ|slide sl 🛝 すべりだい|clap cl 👏 はくしゅ|glass gl 🥛 コップ|plug pl 🔌 プラグ|flame fl 🔥 ほのお|frog fr 🐸 かえる|grape gr 🍇 ぶどう|drive dr 🚗 うんてんする|truck tr 🚚 トラック|crab cr 🦀 かに|dress dr 👗 ドレス|brick br 🧱 れんが|trip tr 🧳 りょこう'},
- {id:'sf3ng',g:'sf3',chunk:'ng nk ck st',name:'Unit 9–10　おわりの音・s ではじまる音',tip:'<span class="en">ng</span>=ング <span class="en">nk</span>=ンク <span class="en">ck</span>=ク <span class="en">st sn sk sw sm</span> は つなげて',
-  w:'sing ng 🎤 うたう|ring ng 💍 ゆびわ|king ng 🤴 おうさま|tent nt ⛺ テント|plant nt 🪴 しょくぶつ|ink nk 🖋️ インク|pink nk 🩷 ピンク|drink nk 🥤 のむ|bank nk 🏦 ぎんこう|lock ck 🔒 かぎ|sick ck 🤒 びょうき|neck ck 🦒 くび|stone st 🪨 いし|snake sn 🐍 へび|skate sk ⛸️ スケート|swim sw 🏊 およぐ|smile sm 😊 えがお|stop st 🛑 とまれ|snack sn 🍪 おやつ|skunk sk 🦨 スカンク'},
- {id:'sf4ai',g:'sf4',chunk:'ai ay ee ea',name:'Unit 1–2　母音チーム',tip:'2つ ならんだら 1つめの名前よみ <span class="en">ai/ay</span>=エイ <span class="en">ee/ea/ey</span>=イー',
-  w:'rain ai 🌧️ あめ|mail ai 📬 てがみ|nail ai 💅 つめ|train ai 🚆 でんしゃ|chain ai ⛓️ くさり|day ay 📅 ひ|pay ay 💴 はらう|bee ee 🐝 はち|tree ee 🌳 き|feet ee 🦶 あし|queen ee 👸 じょおう|green ee 🟩 みどり|teeth ee 🦷 は|sea ea 🌊 うみ|tea ea 🍵 おちゃ|peach ea 🍑 もも|key ey 🔑 かぎ|monkey ey+o=uh 🐒 さる'},
- {id:'sf4oa',g:'sf4',chunk:'ie oa ow oo',name:'Unit 3–5　にている音',tip:'<span class="en">ie/y</span>=アイ <span class="en">oa/ow</span>=オウ <span class="en">oo/ue/ui</span>=ウー',snd:{y:'eye'},
-  w:'pie ie 🥧 パイ|tie ie 👔 ネクタイ|fly y 🪰 とぶ|cry y 😭 なく|sky y 🌌 そら|boat oa ⛵ ボート|goat oa 🐐 やぎ|coat oa 🧥 コート|soap oa 🧼 せっけん|toast oa 🍞 トースト|snow ow ⛄ ゆき|bowl ow 🥣 ボウル|moon oo 🌙 つき|spoon oo 🥄 スプーン|zoo oo 🦁 どうぶつえん|blue ue 🟦 あお|fruit ui 🍎 くだもの|juice ui+c=sss 🧃 ジュース'},
- {id:'sf4ar',g:'sf4',chunk:'ar or er ir',name:'Unit 6–10　r のつく音ほか',tip:'<span class="en">ar</span>=アー <span class="en">or</span>=オー <span class="en">er/ir/ur</span>=アー（こもった音） <span class="en">ou/ow</span>=アウ <span class="en">oi/oy</span>=オイ',snd:{ow:'ow'},
-  w:'star ar ⭐ ほし|park ar 🏞️ こうえん|farm ar 🚜 のうじょう|arm ar 💪 うで|corn or 🌽 とうもろこし|fork or 🍴 フォーク|horn or 📯 つの・らっぱ|bird ir 🐦 とり|girl ir 👧 おんなのこ|shirt ir 👕 シャツ|nurse ur 🧑‍⚕️ かんごし|turtle ur 🐢 かめ|teacher er 🧑‍🏫 せんせい|house ou 🏠 いえ|mouse ou 🐭 ねずみ|cloud ou ☁️ くも|cow ow 🐄 うし|crown ow 👑 おうかん|coin oi 🪙 コイン|boy oy 👦 おとこのこ|toy oy 🧸 おもちゃ|saw aw 🪚 のこぎり'},
+  w:'shop sh 🏪 おみせ|ship sh 🚢 ふね|shell sh 🐚 かいがら|shave sh+a_e 🪒 ひげを そる|shine sh+i_e ✨ ひかる|dish sh 🍽️ さら|fish sh 🐟 さかな|chop ch 🔪 きざむ|chin ch - あご|rich ch 💰 おかねもち|lunch ch 🍱 ランチ|bench ch 🪑 ベンチ|thin th - ほそい|thick th 📚 あつい|this th 👇 これ|that th 👉 あれ|bath th 🛁 おふろ|moth th - が（むし）|math th ➕ さんすう|whip wh - むち|white wh+i_e ⬜ しろ|whale wh+a_e 🐋 くじら'},
+ {id:'sf3bl',g:'sf3',chunk:'bl cl fl',name:'Unit 7　l と つなげる音',tip:'2つの 子音を つなげて いっきに よもう <span class="en">fl</span>=フル <span class="en">bl</span>=ブル',
+  w:'clap cl 👏 はくしゅ|clam cl 🦪 かい|flag fl 🚩 はた|flame fl+a_e 🔥 ほのお|glass gl 🥛 コップ|glide gl+i_e 🪂 すーっと とぶ|plane pl+a_e ✈️ ひこうき|plug pl 🔌 プラグ|black bl ⬛ くろ|blade bl+a_e 🗡️ は|sled sl 🛷 そり|slide sl+i_e 🛝 すべりだい'},
+ {id:'sf3cr',g:'sf3',chunk:'cr fr dr',name:'Unit 8　r と つなげる音',tip:'2つの 子音を つなげて いっきに よもう <span class="en">fr</span>=フル <span class="en">tr</span>=トゥル',
+  w:'crab cr 🦀 かに|crane cr+a_e 🏗️ クレーン|frog fr 🐸 かえる|frame fr+a_e 🖼️ がくぶち|grass gr 🌱 くさ|grape gr+a_e 🍇 ぶどう|drive dr+i_e 🚗 うんてんする|dress dr 👗 ドレス|bride br+i_e 👰 はなよめ|brick br 🧱 れんが|truck tr 🚚 トラック|trip tr 🧳 りょこう'},
+ {id:'sf3ng',g:'sf3',chunk:'ng nt nk ck',name:'Unit 9　おわりの音',tip:'<span class="en">ng</span>=ング <span class="en">nt</span>=ント <span class="en">nk</span>=ンク <span class="en">ck</span>=ク',
+  w:'sing ng 🎤 うたう|ring ng 💍 ゆびわ|king ng 🤴 おうさま|plant nt 🪴 しょくぶつ|tent nt ⛺ テント|ink nk 🖋️ インク|sink nk 🚰 ながし|pink nk 🩷 ピンク|drink nk 🥤 のむ|tank nk 🛢️ タンク|bank nk 🏦 ぎんこう|lock ck 🔒 かぎ|sick ck 🤒 びょうき|neck ck 🦒 くび'},
+ {id:'sf3sm',g:'sf3',chunk:'sm st sn sk sw',name:'Unit 10　s ではじまる音',tip:'<span class="en">s</span> と つぎの 音を つなげて いっきに よもう',
+  w:'smile sm+i_e 😊 えがお|smell sm 👃 におい|smoke sm+o_e 💨 けむり|stone st+o_e 🪨 いし|stop st 🛑 とまれ|stove st+o_e 🍳 コンロ|snake sn+a_e 🐍 へび|snack sn 🍪 おやつ|skate sk+a_e ⛸️ スケート|skunk sk 🦨 スカンク|swim sw 🏊 およぐ|swiss sw 🇨🇭 スイスの'},
+ {id:'sf4ai',g:'sf4',chunk:'ai ay',name:'Unit 1　ai・ay',tip:'2つ ならんだら 1つめの名前よみ <span class="en">ai/ay</span>=エイ',
+  w:'mail ai 📬 てがみ|tail ai - しっぽ|nail ai 💅 つめ|train ai 🚆 でんしゃ|chain ai ⛓️ くさり|rain ai 🌧️ あめ|may ay 🌷 5がつ|hay ay 🌾 ほしくさ|pray ay 🙏 いのる|day ay 📅 ひ|gray ay 🩶 はいいろ|pay ay 💴 はらう'},
+ {id:'sf4ee',g:'sf4',chunk:'ee ea ey',name:'Unit 2　ee・ea・ey',tip:'2つ ならんだら 1つめの名前よみ <span class="en">ee/ea/ey</span>=イー',
+  w:'bee ee 🐝 はち|tree ee 🌳 き|feet ee 🦶 あし|queen ee 👸 じょおう|green ee 🟩 みどり|teeth ee 🦷 は|sea ea 🌊 うみ|tea ea 🍵 おちゃ|peach ea 🍑 もも|beach ea 🏖️ はまべ|seat ea 💺 せき|meat ea 🍖 にく|key ey 🔑 かぎ|monkey ey+o=uh 🐒 さる|honey ey+o=uh 🍯 はちみつ'},
+ {id:'sf4ie',g:'sf4',chunk:'ie i y',name:'Unit 3　ie・i・y',tip:'<span class="en">ie</span>・<span class="en">y</span>・<span class="en">i</span>=アイ',snd:{y:'eye'},
+  w:'pie ie 🥧 パイ|tie ie 👔 ネクタイ|die ie 🎲 サイコロ|kind i=eye 😊 やさしい|climb i=eye 🧗 のぼる|blind i=eye 🕶️ めが みえない|fly y 🪰 とぶ|cry y 😭 なく|sky y 🌌 そら|spy y 🕵️ スパイ|my y 🙋 わたしの|dry y ☀️ かわいた'},
+ {id:'sf4oa',g:'sf4',chunk:'oa ow',name:'Unit 4　oa・ow',tip:'<span class="en">oa/ow</span>=オウ',
+  w:'boat oa ⛵ ボート|goat oa 🐐 やぎ|coat oa 🧥 コート|road oa 🛣️ みち|toast oa 🍞 トースト|soap oa 🧼 せっけん|row ow 🚣 こぐ|snow ow ⛄ ゆき|bowl ow 🥣 ボウル|yellow ow 💛 きいろ|pillow ow 🛌 まくら|window ow 🪟 まど'},
+ {id:'sf4oo',g:'sf4',chunk:'ui ue oo',name:'Unit 5　ui・ue・oo',tip:'<span class="en">ui/ue/oo</span>=ウー　<span class="en">book</span> の <span class="en">oo</span> は みじかく ウ',
+  w:'juice ui+c=sss 🧃 ジュース|fruit ui 🍎 くだもの|suit ui 👔 スーツ|glue ue 🧴 のり|blue ue 🟦 あお|sue ue 👧 スー（なまえ）|moon oo 🌙 つき|spoon oo 🥄 スプーン|pool oo 🏊 プール|zoo oo 🦁 どうぶつえん|book oo=uh 📕 ほん|cook oo=uh 🧑‍🍳 りょうりする|wood oo=uh 🪵 き|foot oo=uh 🦶 あし'},
+ {id:'sf4au',g:'sf4',chunk:'au aw',name:'Unit 6　au・aw',tip:'<span class="en">au/aw</span>=オー（口を たてに）',
+  w:'august au 📅 8がつ|autumn au+mn=mmm 🍂 あき|sauce au+c=sss 🥫 ソース|sausage au+a=ih+g=juh 🌭 ソーセージ|gauze au 🩹 ガーゼ|haul au 🚚 はこぶ|paw aw 🐾 どうぶつの あし|saw aw 🪚 のこぎり|yawn aw 🥱 あくび|draw aw ✏️ かく|straw aw 🥤 ストロー|strawberry aw 🍓 いちご'},
+ {id:'sf4oi',g:'sf4',chunk:'oi oy ou ow',name:'Unit 7–8　oi・oy・ou・ow',tip:'<span class="en">oi/oy</span>=オイ <span class="en">ou/ow</span>=アウ',snd:{ow:'ow'},
+  w:'oil oi 🛢️ あぶら|boil oi ♨️ わかす|soil oi 🪴 つち|toilet oi 🚽 トイレ|point oi 👉 ゆびさす|coin oi 🪙 コイン|boy oy 👦 おとこのこ|toy oy 🧸 おもちゃ|oyster oy 🦪 かき|loud ou 📢 うるさい|cloud ou ☁️ くも|round ou ⚪ まるい|house ou 🏠 いえ|mouse ou 🐭 ねずみ|mouth ou 👄 くち|cow ow 🐄 うし|owl ow 🦉 ふくろう|gown ow 👗 ガウン|crown ow 👑 おうかん|clown ow 🤡 ピエロ|brown ow 🟫 ちゃいろ'},
+ {id:'sf4ir',g:'sf4',chunk:'ir er ur',name:'Unit 9　ir・er・ur',tip:'<span class="en">ir/er/ur</span>=アー（こもった音）',
+  w:'bird ir 🐦 とり|girl ir 👧 おんなのこ|shirt ir 👕 シャツ|skirt ir 👗 スカート|teacher er 🧑‍🏫 せんせい|singer er 🎤 かしゅ|soccer er+cc=kuh ⚽ サッカー|farmer er 🧑‍🌾 のうか|church ur ⛪ きょうかい|turtle ur 🐢 かめ|purse ur 👛 さいふ|nurse ur 🧑‍⚕️ かんごし'},
+ {id:'sf4ar',g:'sf4',chunk:'ar or',name:'Unit 10　ar・or',tip:'<span class="en">ar</span>=アー <span class="en">or</span>=オー',
+  w:'arm ar 💪 うで|farm ar 🚜 のうじょう|park ar 🏞️ こうえん|star ar ⭐ ほし|car ar 🚗 くるま|card ar 🃏 カード|corn or 🌽 とうもろこし|horn or 📯 つの・らっぱ|fork or 🍴 フォーク|horse or 🐴 うま|store or 🏬 おみせ|short or 📏 みじかい'},
  {id:'b1',g:'jr',chunk:'Unit 1–2',name:'ブロンズ　やさい・くだもの',tip:TJ,
-  w:'corn or 🌽 とうもろこし|carrot !rr 🥕 にんじん|onion !onion 🧅 たまねぎ|potato !o 🥔 じゃがいも|tomato !o 🍅 トマト|pumpkin u 🎃 かぼちゃ|lemon e 🍋 レモン|melon e 🍈 メロン|apple !le 🍎 りんご|banana !a 🍌 バナナ|peach ea 🍑 もも|grapes a_e 🍇 ぶどう|cherry ch 🍒 さくらんぼ|orange !ge 🍊 オレンジ'},
+  w:'corn or 🌽 とうもろこし|carrot !rr 🥕 にんじん|onion !onion 🧅 たまねぎ|potato !o 🥔 じゃがいも|tomato !o 🍅 トマト|pumpkin u 🎃 かぼちゃ|lemon e 🍋 レモン|melon e 🍈 メロン|apple !le 🍎 りんご|banana !a 🍌 バナナ|peach ea 🍑 もも|grapes a_e 🍇 ぶどう|cherry ch 🍒 さくらんぼ|orange !ge 🍊 オレンジ|broccoli cc=kuh 🥦 ブロッコリー|cabbage bb+g=juh 🥬 キャベツ|cucumber er+mb=mbuh 🥒 きゅうり|eggplant gg 🍆 なす|green:ee~pepper:pp - 🫑 ピーマン|mushroom sh+oo 🍄 きのこ|grapefruit a_e+ui - グレープフルーツ|pineapple i=eye+!e 🍍 パイナップル|strawberry aw+rr 🍓 いちご|watermelon !a+er 🍉 すいか'},
  {id:'b2',g:'jr',chunk:'Unit 3–4',name:'ブロンズ　たべもの・のみもの',tip:TJ,
-  w:'egg gg 🥚 たまご|milk i 🥛 ぎゅうにゅう|bread !ea 🍞 パン|cheese ee 🧀 チーズ|cake a_e 🍰 ケーキ|candy y 🍬 あめ|juice ui+c=sss 🧃 ジュース|soup !ou 🍲 スープ|salad !a 🥗 サラダ|toast oa 🍞 トースト|cookie !ie 🍪 クッキー|water !a 💧 みず|butter tt 🧈 バター|rice i_e+c=sss 🍚 ごはん'},
+  w:'egg gg 🥚 たまご|milk i 🥛 ぎゅうにゅう|bread !ea 🍞 パン|cheese ee 🧀 チーズ|cake a_e 🍰 ケーキ|candy y 🍬 あめ|juice ui+c=sss 🧃 ジュース|soup !ou 🍲 スープ|salad !a 🥗 サラダ|toast oa 🍞 トースト|cookie !ie 🍪 クッキー|water !a 💧 みず|butter tt 🧈 バター|rice i_e+c=sss 🍚 ごはん|ham a - ハム|sandwich a+ch 🥪 サンドイッチ|spaghetti !h+tt 🍝 スパゲティ|chocolate ch+a_e 🍫 チョコレート|cola o=oh 🥤 コーラ|doughnut ou=oh+!gh 🍩 ドーナツ|hamburger ur+mb=mbuh 🍔 ハンバーガー|hot:o~dog:o - 🌭 ホットドッグ|ice:i_e+c=sss~cream:ea - 🍦 アイスクリーム|potato:!o~chips:ch - - ポテトチップス'},
  {id:'b3',g:'jr',chunk:'Unit 5–6',name:'ブロンズ　どうぶつ',tip:TJ,
-  w:'cat a 🐱 ねこ|dog o 🐶 いぬ|pig i 🐷 ぶた|fox o 🦊 きつね|fish sh 🐟 さかな|frog fr 🐸 かえる|bird ir 🐦 とり|cow ow=ow 🐄 うし|horse or 🐴 うま|mouse ou 🐭 ねずみ|rabbit bb 🐰 うさぎ|snake a_e 🐍 へび|chicken ch 🐔 にわとり|lion !i 🦁 ライオン|bear !ea 🐻 くま|tiger !i 🐯 とら|monkey ey+o=uh 🐒 さる|panda a 🐼 パンダ'},
- {id:'b4',g:'jr',chunk:'Unit 7–10',name:'ブロンズ　いえ・みにつけるもの',tip:TJ,
-  w:'cup u ☕ カップ|bed e 🛏️ ベッド|map a 🗺️ ちず|book oo 📖 ほん|desk e 🖥️ つくえ|doll ll 🪆 にんぎょう|door !oo 🚪 ドア|fork or 🍴 フォーク|spoon oo 🥄 スプーン|bag a 👜 かばん|cap a 🧢 ぼうし|socks ck 🧦 くつした|watch !tch ⌚ うでどけい|coat oa 🧥 コート|boots oo 👢 ブーツ|ring ng 💍 ゆびわ|scarf ar 🧣 マフラー|jacket ck 🧥 ジャケット'},
- {id:'b5',g:'jr',chunk:'Unit 12・17・18',name:'ブロンズ　かず・からだ・いろ',tip:TJ,
-  w:'red e 🔴 あか|pink nk 🩷 ピンク|black ck ⚫ くろ|blue ue 🔵 あお|green ee 🟢 みどり|white i_e ⚪ しろ|brown ow=ow 🟤 ちゃいろ|yellow ow 🟡 きいろ|one !one 1️⃣ 1|two !wo 2️⃣ 2|three th 3️⃣ 3|four !ou 4️⃣ 4|five i_e 5️⃣ 5|six i 6️⃣ 6|seven e 7️⃣ 7|eight !eigh 8️⃣ 8|nine i_e 9️⃣ 9|ten e 🔟 10|hand a ✋ て|arm ar 💪 うで|nose o_e 👃 はな|ear !ea 👂 みみ|mouth ou=ow 👄 くち|foot oo 🦶 あし|neck ck 🦒 くび'},
- {id:'b6',g:'jr',chunk:'Unit 19–22',name:'ブロンズ　まち・のりもの・しぜん',tip:TJ,
-  w:'bus u 🚌 バス|car ar 🚗 くるま|ship sh 🚢 ふね|boat oa ⛵ ボート|train ai 🚆 でんしゃ|truck tr 🚚 トラック|taxi !i 🚕 タクシー|rocket ck 🚀 ロケット|sun u ☀️ たいよう|moon oo 🌙 つき|star ar ⭐ ほし|sea ea 🌊 うみ|tree ee 🌳 き|sky y=eye 🌌 そら|park ar 🏞️ こうえん|bank nk 🏦 ぎんこう|zoo oo 🦁 どうぶつえん|pool oo 🏊 プール|lake a_e 🏞️ みずうみ|hill ll ⛰️ おか'},
- {id:'b7',g:'jr',chunk:'Unit 13–16・23–24',name:'ブロンズ　うごき・ようす',tip:TJ,
-  w:'run u 🏃 はしる|sing ng 🎤 うたう|jump u 🦘 とぶ|sleep ee 😴 ねる|smile i_e 😊 ほほえむ|cry y=eye 😢 なく|fly y=eye 🕊️ とぶ|eat ea 🍽️ たべる|drink nk 🥤 のむ|cut u ✂️ きる|sit i 🪑 すわる|kick ck ⚽ ける|read ea 📖 よむ|draw aw 🎨 かく|walk !al 🚶 あるく|dance !ce 💃 おどる|happy pp 😊 うれしい|sad a 😢 かなしい|hot o 🥵 あつい|cold o=oh 🥶 さむい|big i 🐘 おおきい|fast a 💨 はやい|slow ow 🐢 おそい|good !oo 👍 いい'},
- {id:'b8',g:'jr',chunk:'Unit 29–32',name:'ブロンズ　ひと・がっこう・スポーツ',tip:TJ,
-  w:'boy oy 👦 おとこのこ|girl ir 👧 おんなのこ|man a 👨 おとこの人|baby !a 👶 あかちゃん|pen e 🖊️ ペン|glue ue 🧴 のり|paper !a 📄 かみ|ruler !u 📏 じょうぎ|clock ck 🕒 とけい|stamp mp 📮 きって|math th ➕ さんすう|pencil !c ✏️ えんぴつ|crayon !ay 🖍️ クレヨン|tennis nn 🎾 テニス|soccer !cc ⚽ サッカー|music !u 🎵 おんがく'},
- {id:'s1',g:'silver',chunk:'p.6–7',name:'シルバー　いえ・まち',tip:TJ,
-  w:'picture !ure 🖼️ え|candle !le 🕯️ ろうそく|mirror !rr 🪞 かがみ|window ow 🪟 まど|chair !air 🪑 いす|sofa !o 🛋️ ソファ|piano !i 🎹 ピアノ|kitchen tch 🍳 だいどころ|toilet oi 🚽 トイレ|bridge !dge 🌉 はし|street ee 🛣️ みち|school !ch 🏫 がっこう|library !i 📚 としょかん|hospital !al 🏥 びょういん|bicycle !cy 🚲 じてんしゃ'},
- {id:'s2',g:'silver',chunk:'p.8–9',name:'シルバー　しごと・ようす',tip:TJ,
-  w:'cook oo 🧑‍🍳 コック|farmer ar 🧑‍🌾 のうか|pilot !i 🧑‍✈️ パイロット|nurse ur 🧑‍⚕️ かんごし|singer ng 🎤 かしゅ|dancer !c 💃 ダンサー|doctor !or 🩺 いしゃ|artist ar 🎨 がか|cool oo 😎 すずしい|light !igh 🪶 かるい|heavy !ea 🏋️ おもい|clean ea ✨ きれい|dirty ir 🧦 きたない|tall !all 🦒 せがたかい|angry ng 😠 おこった|sleepy ee 😪 ねむい|thin th 🥢 ほそい|thick th 📚 あつい'},
- {id:'s3',g:'silver',chunk:'p.12・55',name:'シルバー　きせつ・かず 11〜20',tip:TJ,
-  w:'spring ng 🌸 はる|summer mm 🌻 なつ|autumn !mn 🍁 あき|winter er ⛄ ふゆ|eleven e 1️⃣ 11|twelve e 1️⃣ 12|thirteen ir 1️⃣ 13|fourteen !ou 1️⃣ 14|fifteen ee 1️⃣ 15|sixteen ee 1️⃣ 16|seventeen ee 1️⃣ 17|eighteen !eigh 1️⃣ 18|nineteen ee+i=eye 1️⃣ 19|twenty nt 2️⃣ 20'},
+  w:'cat a 🐱 ねこ|dog o 🐶 いぬ|pig i 🐷 ぶた|fox o 🦊 きつね|fish sh 🐟 さかな|frog fr 🐸 かえる|bird ir 🐦 とり|cow ow=ow 🐄 うし|horse or 🐴 うま|mouse ou 🐭 ねずみ|rabbit bb 🐰 うさぎ|snake a_e 🐍 へび|chicken ch 🐔 にわとり|lion !i 🦁 ライオン|bear !ea 🐻 くま|tiger !i 🐯 とら|monkey ey+o=uh 🐒 さる|panda a 🐼 パンダ|kangaroo ng+oo 🦘 カンガルー|zebra !e 🦓 しまうま|elephant ph=fff 🐘 ぞう|koala !o 🐨 コアラ|giraffe g=juh+ff 🦒 キリン|gorilla ll 🦍 ゴリラ'},
+ {id:'b4',g:'jr',chunk:'Unit 7–8',name:'ブロンズ　いえ',tip:TJ,
+  w:'cup u ☕ カップ|fork or 🍴 フォーク|spoon oo 🥄 スプーン|map a 🗺️ ちず|book oo 📖 ほん|desk e 🖥️ つくえ|doll ll 🪆 にんぎょう|door !oo 🚪 ドア|bed e 🛏️ ベッド|kitchen tch 🍳 だいどころ|plate a_e 🍽️ さら|knife !k+i_e 🔪 ナイフ|table a_e - テーブル|sofa !o 🛋️ ソファ|cushion u=oo+sh - クッション|phone ph=fff+o_e ☎️ でんわ|newspaper ew=oo+a=ay 📰 しんぶん|TV:- - 📺 テレビ|chair !air 🪑 いす|calendar ar=er 📅 カレンダー|mirror !rr 🪞 かがみ|bedroom oo 🛏️ しんしつ|window ow 🪟 まど|pillow ll+ow - まくら'},
+ {id:'b9',g:'jr',chunk:'Unit 9–10',name:'ブロンズ　みにつけるもの',tip:TJ,
+  w:'bag a 👜 かばん|cap a 🧢 ぼうし|socks ck 🧦 くつした|watch !tch ⌚ うでどけい|coat oa 🧥 コート|boots oo 👢 ブーツ|ring ng 💍 ゆびわ|jacket ck 🧥 ジャケット|scarf ar 🧣 スカーフ|belt e - ベルト|glasses ss 👓 めがね|gloves o=uh 🧤 てぶくろ|jeans ea 👖 ジーンズ|pants a 👖 ズボン|shoes sh+!oe 👟 くつ|T-shirt:sh+ir - 👕 Tシャツ|blouse ou=ow - ブラウス|handkerchief er+ch+ie=ih - ハンカチ|necklace ck+c=sss 📿 ネックレス|pajamas j - パジャマ|ribbon bb 🎀 リボン|skirt ir - スカート|sweater !ea+er - セーター|umbrella u+mb=mbuh ☂️ かさ'},
+ {id:'b10',g:'jr',chunk:'Unit 11–12',name:'ブロンズ　おんがく・すうじ',tip:TJ,
+  w:'CD:- - 💿 シーディー|song ng 🎵 うた|singer ng 🎤 かしゅ|castanets a - カスタネット|drum u 🥁 たいこ|flute u_e - フルート|guitar !u+ar 🎸 ギター|harmonica ar - ハーモニカ|organ or 🎹 オルガン|piano !i 🎹 ピアノ|trumpet u 🎺 トランペット|violin !i 🎻 バイオリン|one !one 1️⃣ 1|two !wo 2️⃣ 2|three th 3️⃣ 3|four !ou 4️⃣ 4|five i_e 5️⃣ 5|six i 6️⃣ 6|seven e 7️⃣ 7|eight !eigh 8️⃣ 8|nine i_e 9️⃣ 9|ten e 🔟 10|eleven e 1️⃣ 11|twelve e 1️⃣ 12'},
+ {id:'b7',g:'jr',chunk:'Unit 13–14',name:'ブロンズ　どうし',tip:TJ,
+  w:'run u 🏃 はしる|walk !al 🚶 あるく|sing ng 🎤 うたう|dance !ce 💃 おどる|sleep ee 😴 ねる|smile i_e 😊 ほほえむ|cry y=eye 😢 なく|jump u 🦘 とぶ|fly y=eye 🕊️ とぶ|brush sh 🪥 みがく|wash a=aw+sh 🧼 あらう|wear !ea 👕 きる|clean ea 🧹 きれいにする|open o=oh - あける|close o_e - しめる'},
+ {id:'b11',g:'jr',chunk:'Unit 15–16',name:'ブロンズ　ようす',tip:TJ,
+  w:'happy pp 😊 うれしい|sad a 😢 かなしい|hot o 🥵 あつい|cold o=oh 🥶 さむい|hungry ng - おなかがすいた|sweet ee - あまい|new ew=oo ✨ あたらしい|old o=oh - ふるい|sunny nn ☀️ はれ|cloudy ou ☁️ くもり|rainy ai 🌧️ あめ|windy nd 💨 かぜがつよい|good !oo 👍 いい|bad a 👎 わるい|big i 🐘 おおきい|small a=aw+ll - ちいさい|long ng - ながい|short sh+or - みじかい|fast a 💨 はやい|slow ow 🐢 おそい|many a=eh - たくさんの|some o=uh - いくつかの|hard ar - かたい|soft o - やわらかい'},
+ {id:'b5',g:'jr',chunk:'Unit 17–18',name:'ブロンズ　からだ・いろ',tip:TJ,
+  w:'hair ai - かみのけ|eye !eye 👁️ め|ear !ea 👂 みみ|nose o_e 👃 はな|mouth ou=ow 👄 くち|face a_e+c=sss - かお|head !ea - あたま|neck ck 🦒 くび|shoulder ou=oh+er - かた|arm ar 💪 うで|hand a ✋ て|foot oo 🦶 あし|red e 🔴 あか|blue ue 🔵 あお|yellow ow 🟡 きいろ|green ee 🟢 みどり|purple ur 🟣 むらさき|pink nk 🩷 ピンク|brown ow=ow 🟤 ちゃいろ|white i_e ⚪ しろ|black ck ⚫ くろ|circle !c+ir - まる|square qu+a_e 🟥 しかく|triangle i=eye 🔺 さんかく'},
+ {id:'b6',g:'jr',chunk:'Unit 19–20',name:'ブロンズ　まち・のりもの',tip:TJ,
+  w:'supermarket u=oo+ar 🛒 スーパー|zoo oo 🦁 どうぶつえん|hospital !al 🏥 びょういん|post:o=oh~office:ff+c=sss - 🏤 ゆうびんきょく|fire:i_e~station:a=ay+ti=shh - 🚒 しょうぼうしょ|restaurant au=er - レストラン|bus:u~stop:o - 🚏 バスてい|park ar 🏞️ こうえん|bank nk 🏦 ぎんこう|pool oo 🏊 プール|school !ch 🏫 がっこう|station a=ay+ti=shh 🚉 えき|airplane ai+a_e ✈️ ひこうき|balloon ll+oo 🎈 ききゅう|bicycle i=eye+!cy 🚲 じてんしゃ|boat oa ⛵ ボート|bus u 🚌 バス|car ar 🚗 くるま|helicopter er 🚁 ヘリコプター|rocket ck 🚀 ロケット|ship sh 🚢 ふね|taxi !i 🚕 タクシー|train ai 🚆 でんしゃ|truck tr 🚚 トラック'},
+ {id:'b12',g:'jr',chunk:'Unit 21–22',name:'ブロンズ　しごと・しぜん',tip:TJ,
+  w:'cook oo 🧑‍🍳 コック|dentist e 🦷 はいしゃ|doctor !or 🩺 いしゃ|firefighter fi=fye+re=er+!gh 🚒 しょうぼうし|musician !u+ci=shh 🎸 おんがくか|nurse ur 🧑‍⚕️ かんごし|pianist !i 🎹 ピアニスト|pilot !i 🧑‍✈️ パイロット|police:i=ee+c=sss~officer:ff+c=sss+er - 👮 けいさつかん|soccer:!cc+er~player:ay+er - ⚽ サッカーせんしゅ|student u=oo - せいと|teacher ch - せんせい|sky y=eye 🌌 そら|sun u ☀️ たいよう|moon oo 🌙 つき|star ar ⭐ ほし|sea ea 🌊 うみ|mountain ou+!ai ⛰️ やま|hill ll ⛰️ おか|lake a_e 🏞️ みずうみ|flower ow=ow+er 🌸 はな|tree ee 🌳 き|river i+er - かわ|forest or 🌲 もり'},
+ {id:'b13',g:'jr',chunk:'Unit 23–24',name:'ブロンズ　どうし2',tip:TJ,
+  w:'stand a 🧍 たつ|sit i 🪑 すわる|eat ea 🍽️ たべる|drink nk 🥤 のむ|cut u ✂️ きる|make a_e - つくる|play ay - あそぶ・ひく|watch !tch 👀 みる|listen !t 👂 きく|hit i - うつ|kick ck ⚽ ける|throw th+ow - なげる|catch a - とる|buy uy=eye - かう|read ea 📖 よむ|draw aw 🎨 かく|write !w+i_e ✏️ じをかく|study u - べんきょうする'},
+ {id:'b8',g:'jr',chunk:'Unit 29–30',name:'ブロンズ　かぞく・がっこう',tip:TJ,
+  w:'baby !a 👶 あかちゃん|boy oy 👦 おとこのこ|girl ir 👧 おんなのこ|man a 👨 おとこの人|woman o=oo 👩 おんなのひと|family a 👪 かぞく|grandfather th+er 👴 おじいさん|grandmother o=uh+th+er 👵 おばあさん|father th+er - おとうさん|mother o=uh+th - おかあさん|brother o=uh+th - おにいさん・おとうと|sister er - おねえさん・いもうと|blackboard ck+oa - こくばん|chalk ch+!al - チョーク|clock ck 🕒 とけい|gym g=juh+y=ih - たいいくかん|playground ay+ou - うんどうじょう|English:sh - - えいご|Japanese:e=ee - - こくご|math th ➕ さんすう|social:o=oh+ci=shh~studies:ie=ee - - しゃかいか|science sc=sss+c=sss 🔬 りか|music !u 🎵 おんがく|P.E.:- - - たいいく'},
+ {id:'b14',g:'jr',chunk:'Unit 31–32',name:'ブロンズ　ぶんぼうぐ・スポーツ',tip:TJ,
+  w:'crayon !ay 🖍️ クレヨン|eraser !e+a=ay+er - けしゴム|glue ue 🧴 のり|notebook o_e+oo 📓 ノート|paper !a 📄 かみ|pen e 🖊️ ペン|pencil !c ✏️ えんぴつ|pencil:!c~case:a_e - - ふでばこ|postcard o=oh+ar - はがき|ruler !u 📏 じょうぎ|scissors sc=sss+or=er ✂️ はさみ|stamp mp 📮 きって|badminton a 🏸 バドミントン|baseball a_e+ll ⚾ やきゅう|basketball sk 🏀 バスケットボール|jump:u~rope:o_e - - なわとび|marathon ar+th 🏃 マラソン|skating a=ay+ng ⛸️ スケート|skiing ii=ee+ng ⛷️ スキー|soccer !cc ⚽ サッカー|swimming mm+ng 🏊 すいえい|table:a_e~tennis:nn - 🏓 たっきゅう|tennis nn 🎾 テニス|volleyball ll+ey 🏐 バレーボール'},
+ {id:'b15',g:'jr',chunk:'あいさつ',name:'ブロンズ　あいさつ',tip:TJ,
+  w:'Good:oo~morning:or - 🌅 おはよう|Good:oo~night:i=eye+!gh - 🌙 おやすみ|See:ee~you:!ou~tomorrow:ow - 👋 また、あした|Welcome:o=uh~home:o_e - 🏠 おかえりなさい|Nice:i_e+c=sss~to:!o~meet:ee~you:!ou - 🤝 はじめまして|Thank:a+nk~you:!ou - 🙏 ありがとう|You\'re:!ou~welcome:o=uh - - どういたしまして|I\'m~sorry:or - - ごめんなさい|Don\'t:o=oh~worry:or=uh - - しんぱいしないで|Good:oo~idea:i=eye - 💡 いいかんがえ'},
+ {id:'s1',g:'silver',chunk:'p.6',name:'シルバー　いえ',tip:TJ,
+  w:'bedroom oo 🛏️ しんしつ|picture !ure 🖼️ え|bed e 🛏️ ベッド|bookshelf oo+sh 📚 ほんだな|candle !le 🕯️ ろうそく|guitar !u+ar 🎸 ギター|mirror !rr 🪞 かがみ|curtain ur+!ai - カーテン|window ow 🪟 まど|chair !air 🪑 いす|telephone ph=fff+o_e ☎️ でんわ|door !oo 🚪 ドア|calendar ar=er 📅 カレンダー|living:ng~room:oo - - いま|sofa !o 🛋️ ソファ|television !s 📺 テレビ|table a_e - テーブル|piano !i 🎹 ピアノ|kitchen tch 🍳 だいどころ|toilet oi 🚽 トイレ'},
+ {id:'s4',g:'silver',chunk:'p.7',name:'シルバー　まち',tip:TJ,
+  w:'fire:i_e~station:a=ay+ti=shh - 🚒 しょうぼうしょ|train ai 🚆 でんしゃ|train:ai~station:a=ay+ti=shh - 🚉 えき|bridge !dge 🌉 はし|police:i=ee+c=sss~station:a=ay+ti=shh - 🚓 けいさつしょ|traffic:ff~light:i=eye+!gh - 🚦 しんごうき|post:o=oh~office:ff+c=sss - 🏤 ゆうびんきょく|school !ch 🏫 がっこう|street ee 🛣️ みち|movie:o=oo+ie=ee~theater:th+er - 🎬 えいがかん|restaurant au=er - レストラン|supermarket u=oo+ar 🛒 スーパー|drugstore u+or 💊 やっきょく|hospital !al 🏥 びょういん|car ar 🚗 じどうしゃ|bicycle !cy 🚲 じてんしゃ|bus:u~stop:o - 🚏 バスてい|bus u 🚌 バス|library !i 📚 としょかん|park ar - こうえん'},
+ {id:'s2',g:'silver',chunk:'p.8',name:'シルバー　しごと',tip:TJ,
+  w:'actor or=er 🎭 はいゆう|engineer !g+ee - ぎじゅつしゃ|baseball:a_e+ll~player:ay+er - ⚾ やきゅうせんしゅ|bus:u~driver:i=eye+er - 🚌 バスのうんてんしゅ|farmer ar 🧑‍🌾 のうか|firefighter fi=fye+re=er+!gh 🚒 しょうぼうし|tennis:nn~player:ay+er - 🎾 テニスせんしゅ|pilot !i 🧑‍✈️ パイロット|police:i=ee+c=sss~officer:ff+c=sss+er - 👮 けいさつかん|soccer:!cc+er~player:ay+er - ⚽ サッカーせんしゅ|cook oo 🧑‍🍳 コック|dancer !c 💃 ダンサー|dentist e 🦷 はいしゃ|doctor !or 🩺 いしゃ|nurse ur 🧑‍⚕️ かんごし|artist ar 🎨 がか|pianist !i 🎹 ピアニスト|scientist sc=sss 🔬 かがくしゃ|singer ng 🎤 かしゅ|teacher ch - せんせい'},
+ {id:'s5',g:'silver',chunk:'p.9',name:'シルバー　ようす',tip:TJ,
+  w:'cool oo 😎 すずしい|hot o 🥵 あつい|light !igh 🪶 かるい|heavy !ea 🏋️ おもい|fast a 💨 はやい|slow ow 🐢 おそい|small a=aw+ll - ちいさい|big i 🐘 おおきい|clean ea ✨ きれい|dirty ir 🧦 きたない|tall !all 🦒 せがたかい|short sh+or - せがひくい|tired i_e 😩 つかれた|sad a 😢 かなしい|angry ng 😠 おこった|happy pp 😊 うれしい|hungry ng - おなかがすいた|sleepy ee 😪 ねむい|thin th 🥢 ほそい|thick th 📚 あつい'},
+ {id:'s6',g:'silver',chunk:'p.10',name:'シルバー　ABC の ことば A–M',tip:TJ,
+  w:'ant a 🐜 あり|bananas !a 🍌 バナナ|camera er 📷 カメラ|dolphin ph=fff 🐬 イルカ|egg gg 🥚 たまご|frog fr 🐸 カエル|grapes a_e 🍇 ブドウ|horse or 🐴 うま|ink nk - インク|jacket ck 🧥 うわぎ|kangaroo ng+oo 🦘 カンガルー|lion !i 🦁 ライオン|monkey ey+o=uh 🐒 サル'},
+ {id:'s7',g:'silver',chunk:'p.11',name:'シルバー　ABC の ことば N–Z',tip:TJ,
+  w:'necklace ck+c=sss 📿 ネックレス|orange !ge 🍊 オレンジ|penguin !u 🐧 ペンギン|queen qu+ee 👑 じょおう|ribbon bb 🎀 リボン|scissors sc=sss+or=er ✂️ はさみ|tomato !o 🍅 トマト|umbrella u+mb=mbuh ☂️ かさ|vase a_e - はなびん|watermelon !a+er 🍉 スイカ|x-ray:!x+ay - - レントゲン|yellow ow 🟡 きいろ|zebra !e 🦓 シマウマ'},
+ {id:'s8',g:'silver',chunk:'p.12',name:'シルバー　つき・ようび・きせつ',tip:TJ,
+  w:'January:!u - - 1がつ|February:u=oo - - 2がつ|March:ar+ch - - 3がつ|April:- - - 4がつ|May:ay - - 5がつ|June:u_e - - 6がつ|July:y=eye - - 7がつ|August:- - - 8がつ|September:mb=mbuh+er - - 9がつ|October:er - 🎃 10がつ|November:o=oh+mb=mbuh+er - - 11がつ|December:c=sss+mb=mbuh+er - 🎄 12がつ|Sunday:ay - - にちようび|Monday:o=uh+ay - - げつようび|Tuesday:ue+ay - - かようび|Wednesday:!d+ay - - すいようび|Thursday:ur+ay - - もくようび|Friday:i=eye+ay - - きんようび|Saturday:ur+ay - - どようび|spring ng 🌸 はる|summer mm 🌻 なつ|autumn !mn 🍁 あき|winter er ⛄ ふゆ'},
+ {id:'s3',g:'silver',chunk:'p.55',name:'シルバー　かず 1〜20',tip:TJ,
+  w:'one !one 1️⃣ 1|two !wo 2️⃣ 2|three th 3️⃣ 3|four !ou 4️⃣ 4|five i_e 5️⃣ 5|six i 6️⃣ 6|seven e 7️⃣ 7|eight !eigh 8️⃣ 8|nine i_e 9️⃣ 9|ten e 🔟 10|eleven e 1️⃣ 11|twelve e 1️⃣ 12|thirteen ir 1️⃣ 13|fourteen !ou 1️⃣ 14|fifteen ee 1️⃣ 15|sixteen ee 1️⃣ 16|seventeen ee 1️⃣ 17|eighteen !eigh 1️⃣ 18|nineteen ee+i=eye 1️⃣ 19|twenty nt 2️⃣ 20'},
+ {id:'s9',g:'silver',chunk:'あいさつ',name:'シルバー　あいさつ',tip:TJ,
+  w:'Good:oo~morning:or - 🌅 おはよう|See:ee~you:!ou~later:a=ay+er - 👋 またね|Have~a~good:oo~day:ay - - よい1にちを|Thank:a+nk~you:!ou - 🙏 ありがとう|You\'re:!ou~welcome:o=uh - - どういたしまして|I\'m~sorry:or - - ごめんなさい|That\'s:a~OK:- - - だいじょうぶ|Here:e_e~you:!ou~are:ar - - はい、どうぞ'},
  {id:'o1',g:'ort',chunk:'Level 1+',name:'ORT　よく出る ことば',tip:TO,
-  w:'look oo 👀 みる|see ee 👀 みえる|big i 🐘 おおきい|dad a 👨 おとうさん|red e 🔴 あか|blue ue 🔵 あお|can a - できる|yes e - はい|back ck 🔙 もどって|this th - これ|and nd - と|come !o 🚶 くる|you !ou - あなた|all !all - みんな|the !e - その|monster er 👹 かいぶつ|muddy dd 🟤 どろだらけ'},
+  w:'look oo 👀 みる|see ee 👀 みえる|big i 🐘 おおきい|dad a 👨 おとうさん|red e 🔴 あか|blue ue 🔵 あお|can a - できる|yes e - はい|back ck 🔙 もどって|this th - これ|and nd - と|come !o 🚶 くる|you !ou - あなた|all !all - みんな|the !e - その|monster er 👹 かいぶつ|muddy dd 🟤 どろだらけ|no !o 🚫 いいえ|go !o 🚶 いく|we !e 👫 わたしたち|me !e 🙋 わたし'},
+ {id:'o1b',g:'ort',chunk:'Level 1+',name:'ORT　Level 1+ の ことば②',tip:TO,
+  w:'at a - 〜で|is s=zzz - 〜です|it i - それ|in i - なかに|on o - 〜のうえ|us u - わたしたちを|are ar - 〜です|who wh=huh+o=oo ❓ だれ|away !a+ay 🏃 あっちへ|sorry rr 🙏 ごめんね|skipping pp 🪢 なわとび|painting ai+ng 🎨 ぬっている|reds e 🔴 あかチーム|blues ue 🔵 あおチーム|giant !i+g=juh 🧌 きょじん|dinosaur !i+!o+au 🦖 きょうりゅう'},
  {id:'o2',g:'ort',chunk:'Level 2',name:'ORT　お話の ことば',tip:TO,
   w:'dog o 🐕 いぬ|wet e 💧 ぬれた|got o - てにいれた|mum u 👩 おかあさん|jam a 🍓 ジャム|milk i 🥛 ぎゅうにゅう|home o_e 🏠 いえ|cake a_e 🍰 ケーキ|sleep ee 😴 ねむる|went nt - いった|looked !ed 👀 みた|took oo - もっていった|little !le 🐭 ちいさい|party ar 🎉 パーティー|toys oy 🧸 おもちゃ|strong ng 💪 つよい|cross ss 😠 おこった|beans ea 🫘 まめ|new !ew 🆕 あたらしい|was !a - だった|said !ai 💬 いった|to !o - 〜へ'},
+ {id:'o2b',g:'ort',chunk:'Level 2',name:'ORT　Level 2 の ことば②',tip:TO,
+  w:'he !e 👦 かれ|her er 👧 かのじょの|they ey=ay 👥 かれら|too oo - 〜も|dogs o 🐕 いぬたち|had a - もっていた|told !o 💬 はなした|oh oh=oh 😮 おお|play ay 🎮 あそぶ|wore or 👕 きていた|pair !air 👟 ひとくみ|story or 📖 おはなし|liked i_e ❤️ すきだった|wanted !ed - ほしかった|washed sh+!ed 🧼 あらった|trainers ai+er 👟 うんどうぐつ|everyone !one+y=ee 👥 みんな|couldn\'t:- - - できなかった'},
+ {id:'o2c',g:'ort',chunk:'Level 2',name:'ORT　Level 2 の ことば③',tip:TO,
+  w:'his s=zzz - かれの|put u=oo 👇 おく|very y - とても|about ou - 〜について|nasty st 😈 いじわるな|fight !igh 🥊 たたかう|dragon dr 🐉 ドラゴン|dolphin ph=fff 🐬 イルカ|nobody !o 🙅 だれも〜ない|dreamed ea+!ed 💭 ゆめをみた|downstairs ow=ow+!air 🪜 したのかいへ|baked a_e 🥫 やいた|sauce au+c=sss 🍅 ソース|sugar s=shh+u=oo+ar 🍬 さとう|tomato !a+o=oh 🍅 トマト|cornflakes or+a_e 🥣 コーンフレーク'},
  {id:'o4',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば',tip:TO,
   w:'mess ss 🧹 ちらかり|box o 📦 はこ|tree ee 🌳 き|rain ai 🌧️ あめ|wind nd 🌬️ かぜ|storm or ⛈️ あらし|room oo 🚪 へや|roof oo 🏠 やね|shop sh 🏪 おみせ|three th 3️⃣ 3|children ch 🧒 こどもたち|time i_e ⏰ じかん|came a_e 🚶 きた|gave a_e 🎁 あげた|key ey 🔑 かぎ|painted ai 🎨 ぬった|helped !ed 🤝 てつだった|opened !ed 🔓 あけた|house ou 🏠 いえ|door !oo 🚪 ドア|wall !all 🧱 かべ|school !ch 🏫 がっこう'},
+ {id:'o4b',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば②',tip:TO,
+  w:'of o=uh+f=vvv - 〜の|she sh+!e 👧 かのじょ|for or - 〜のために|him i 👦 かれを|lot o - たくさん|off ff - はなれて|job j 🛠️ しごと|out ou 🚪 そとへ|with th - 〜といっしょに|what wh+a=uh ❓ なに|were er - 〜だった|some o=uh - いくつか|four !ou 4️⃣ 4|five i_e 5️⃣ 5|outside ou+i_e 🌳 そと|watching tch+ng 📺 みている'},
+ {id:'o4c',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば③',tip:TO,
+  w:'bed e 🛏️ ベッド|our ou - わたしたちの|good oo 👍 よい|like i_e ❤️ すき|into o=oo - 〜のなかへ|fast st 💨 はやく|stuck ck 🫠 くっついた|found ou 🔍 みつけた|looks oo 👀 〜にみえる|walls !all 🧱 かべ|inside i_e 🏠 なかに|things th+ng 📦 もの|asleep ee 😴 ねむって|secret !e 🤫 ひみつの|pulled u=oo+!ed 💪 ひっぱった'},
+ {id:'o4d',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば④',tip:TO,
+  w:'mums u 👩 おかあさんたち|dads a 👨 おとうさんたち|down ow=ow ⬇️ したへ|blew ew=oo 💨 ふいた|there th+er=air 👉 そこに|bedroom oo 🛏️ しんしつ|bedtime i_e 🌙 ねるじかん|barked ar+!ed 🐕 ほえた|mended !ed 🔧 なおした|climbed !i+mb+!ed 🧗 のぼった|something o=uh+me=mmm+th 🎁 なにか|biscuits ui=ih 🍪 ビスケット|wallpaper !all+pa=pay 🖼️ かべがみ|television si=zh 📺 テレビ'},
  {id:'bd',g:'toku',chunk:'b と d',name:'まちがえやすい 2つ',tip:'',bd:1,
   w:'bed *bd 🛏️ ベッド|bag *bd 👜 かばん|big *bd 🐘 おおきい|bus *bd 🚌 バス|bat *bd 🦇 こうもり|dog *bd 🐶 いぬ|duck *bd 🦆 アヒル|dad *bd 👨 おとうさん|drum *bd 🥁 たいこ|bird *bd 🐦 とり|doll *bd 🪆 にんぎょう|bib *bd 👶 よだれかけ'},
  {id:'g5',g:'g5',chunk:'5級',name:'5級の ことばに チャレンジ',tip:'ながい ことばも 音の かたまりで うてば だいじょうぶ',
-  w:'lunch ch 🍱 ランチ|garden ar 🌷 にわ|morning or 🌅 あさ|sister er 👧 しまい|winter er ⛄ ふゆ|number er 🔢 かず|tennis nn 🎾 テニス|dinner er 🍽️ ゆうごはん|chicken ck 🐔 にわとり|basket a 🧺 かご|teacher ch 🧑‍🏫 せんせい|sport or ⚽ スポーツ'}
+  w:'lunch ch 🍱 ランチ|garden ar 🌷 にわ|morning or 🌅 あさ|sister er 👧 しまい|winter er ⛄ ふゆ|number er 🔢 かず|tennis nn 🎾 テニス|dinner er 🍽️ ゆうごはん|chicken ck 🐔 にわとり|basket a 🧺 かご|teacher ch 🧑‍🏫 せんせい|sport or ⚽ スポーツ'},
+ {id:'o0',g:'ort1',chunk:'Level 1',name:'ORT　Level 1 の ことば',tip:TO,
+  w:'get e 🎯 つかまえる|did i ✅ した|go !o 🚶 いく|on o - 〜のうえ|dad a 👨 おとうさん|mum u 👩 おかあさん|see ee 👀 みえる|and nd - と|we !e 👫 わたしたち|me !e 🙋 わたし|is s=zzz - 〜です|it i - それ|yes e - はい|this th 👇 これ|oh oh=oh 😮 おお|no !o 🚫 いいえ|got o - てにいれた|up u ⬆️ うえ|you !ou - あなた'},
+ {id:'o2d',g:'ort',chunk:'Level 2',name:'ORT　Level 1+・2 の ことば④',tip:TO,
+  w:'shops sh 🏪 おみせ|fun u 🎉 たのしい|made a_e 🛠️ つくった|pushed u=oo+sh+!ed 👐 おした|swing ng 🛝 ブランコ|concrete o+e_e 🧱 コンクリート|washing a=aw+sh+ng 👕 せんたくもの|lego e+!o 🧱 レゴ|over !o+er ↘️ たおれて|tray ay 🍽️ おぼん|go-kart:!o+ar - 🏎️ ゴーカート'},
+ {id:'o3',g:'ort3',chunk:'Level 3',name:'ORT　Level 3 の ことば',tip:TO,
+  w:'ran a 🏃 はしった|ladder dd+er 🪜 はしご|jumped u+!ed 🦘 とんだ|fireman i_e 🚒 しょうぼうし|stream ea 🏞️ おがわ|silly ll 🤪 へんな|splash sh 💦 バシャーン|sat a 🪑 すわった|played ay+!ed ⚽ あそんだ|by y=eye - そばで|dropped o+pp+!ed ⬇️ おとした|sticks ck 🪵 ぼう|want !a 🙏 ほしい|fell ll ⬇️ おちた|am a - 〜です'},
+ {id:'o3b',g:'ort3',chunk:'Level 3',name:'ORT　Level 3 の ことば②',tip:TO,
+  w:'frogman o+a 🤿 せんすいし|stay ay 🛏️ とまる|eggs gg 🥚 たまご|an a - ひとつの|idea !i+!e 💡 かんがえ|hide i_e 🙈 かくす|them th - それらを|trees ee 🌲 き|flowers ow=ow+er 💐 はな|where wh+er=air ❓ どこ|squirrels qu+ir 🐿️ リス|so !o - 〜も|do o=oo - する|sand nd 🏖️ すな|sandcastle nd+tl=lll 🏰 すなのおしろ'},
+ {id:'o3c',g:'ort3',chunk:'Level 3',name:'ORT　Level 3 の ことば③',tip:TO,
+  w:'cream ea 🍦 クリーム|still ll - まだ|donkeys on=on+ey 🫏 ロバ|hiding !i+ng 🙈 かくれている|stick ck 🪵 ぼう|spaceman a_e+c=sss 👨‍🚀 うちゅうひこうし|juggler gg+er 🤹 ジャグラー|cowboy ow=ow+oy 🤠 カウボーイ|stuntman u+a 🏍️ スタントマン|spiderman !i+er 🕷️ スパイダーマン|whoops wh+oo 😵 おっと|dad\'s:a - 👨 パパの|go-karts:!o+ar - 🏎️ ゴーカートたち|see-saw:ee+aw - ⚖️ シーソー'},
+ {id:'o4e',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑤',tip:TO,
+  w:'class ss 🏫 クラス|wizard ar=er 🧙 まほうつかい|met e 🤝 あった|scarecrow a_e+ow 🌾 かかし|tin i 🥫 ブリキ|witch tch 🧙 まじょ|playtime ay+i_e ⏰ やすみじかん|sale a_e 🏷️ うりもの|chimney ch+ey 🏭 えんとつ|goodbye oo+ye=eye 👋 さようなら|soon oo ⏩ すぐに|it\'s:i - - それは'},
+ {id:'o4f',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑥',tip:TO,
+  w:'finger ng+er 👆 ゆび|snapper pp+er 👌 パチンとするもの|pick ck 🫴 ひろう・えらぶ|animal a+i 🐾 どうぶつ|um u 🤔 うーん|now ow=ow ⏰ いま|spell ll 🔤 つづりをいう|as s=zzz - 〜として・〜ながら|shut sh 🚪 しめる|er er 🤔 えーと|snaps a 👌 パチンとする|again ai=eh 🔁 もういちど|then th ➡️ それから|lifted i+!ed 🙌 もちあげた|flap fl 🪽 パタパタうごかす|cartwheel ar+wh+ee 🤸 そくてん|how ow=ow ❓ どうやって|turn ur 🔄 まわる・じゅんばん|corners or+er 📐 かど|need ee - ひつよう'},
+ {id:'o4g',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑦',tip:TO,
+  w:'helper e+er 🙋 おてつだい|bit i 🤏 すこし|raining ai+ng 🌧️ あめがふっている|quick qu+ck 💨 はやく|help e 🆘 たすける|not o 🙅 〜ない|just u - ちょうど・だけ|broom oo 🧹 ほうき|sweep ee 🧹 はく|floor oo=or - ゆか|but u - でも|must u ❗ 〜しなくては|clear ea - かたづける・すんだ|hoover oo+er 🧹 そうじきをかける|carpet ar - じゅうたん|let e - 〜させる|finish i+sh 🏁 おわる|first ir 1️⃣ さいしょに|finished sh+!ed 🏁 おわった|snappers pp+er 👌 パチンとするもの（たくさん）'},
+ {id:'o4h',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑧',tip:TO,
+  w:'enormous or+ou=uh 🐳 とてもおおきい|jobs o 🧰 しごと（たくさん）|complain o+ai 😤 もんくをいう|bowling ow+ng 🎳 ボウリング|will ll - 〜するつもり|select ct ☑️ えらぶ|balls !all ⚽ ボール（たくさん）|lighter i=eye+!gh+er 🪶 かるい|ball !all ⚽ ボール|might i=eye+!gh 🤔 〜かもしれない|drop o ⬇️ おとす|drifted dr+!ed 🌊 ただよった|left ft ⬅️ ひだり・のこした|gutter tt+er - みぞ|thud th 💥 ドスン|next x ➡️ つぎ|your ou=or 🫵 あなたの|further ur+th+er ➡️ もっととおく|swung ng - ゆれた|right i=eye+!gh ➡️ みぎ・ただしい'},
+ {id:'o4i',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑨',tip:TO,
+  w:'faster st+er 💨 もっとはやい|tried ie 💪 やってみた|correct or=uh+rr ⭕ ただしい|slip sl - すべる|from o=uh - 〜から|shot sh 💥 とびだした|lane a_e 🛣️ レーン・こみち|high i=eye+!gh ⬆️ たかい|speed ee 💨 はやさ|crash cr+sh 💥 ガシャン|pins i 🎳 ピン|fantastic a 🌟 すごい|ours ou 👪 わたしたちのもの|problem bl ❗ もんだい|grinning nn+ng 😁 にっこりわらっている|won o=uh 🏆 かった|thanks th+nk 🙏 ありがとう|pond nd 🌊 いけ|has s=zzz - もっている|tadpoles a+o_e 🐸 おたまじゃくし'},
+ {id:'o4j',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑩',tip:TO,
+  w:'grow ow 🌱 そだつ|frogs o 🐸 かえる（たくさん）|dragonfly dr+y=eye 🦟 とんぼ|zooming oo+ng 💨 びゅんととぶ|such ch - そんな|wings ng 🪽 はね|worm or=er 🪱 みみず|lizard ar=er 🦎 とかげ|legs e 🦵 あし|wow ow=ow 😲 わあ|toad oa 🐸 ひきがえる|keeping ee+ng - 〜しつづけて|shrub sh+u 🌳 しげみ|skin sk - かわ・はだ|damp mp 💧 しめった|full u=oo 🈵 いっぱい|minibeasts i+ea 🐞 ちいさないきもの（たくさん）|web e 🕸️ クモのす|start ar ▶️ はじめる|minibeast ea 🐞 ちいさないきもの'},
+ {id:'o4k',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑪',tip:TO,
+  w:'be !e - 〜になる・〜である|experts x+er 🧑‍🏫 せんもんか|let\'s:e - 🙌 〜しよう|insect ct 🐛 むし|books oo 📚 ほん（たくさん）|collected ll+!ed 🧺 あつめた|snails ai 🐌 かたつむり（たくさん）|kept e - 〜しつづけた|plastic pl - プラスチック|sign i=eye+!g 🪧 かんばん|visit s=zzz 🚶 たずねる|crept cr 🤫 そっとすすんだ|slithered th+er+!ed 🐍 にょろにょろすすんだ|lots o - たくさん|clearing ea+ng 🧹 かたづけ|snail ai 🐌 かたつむり|trails ai - あと・すじ|zookeepers oo+ee+er 🧑‍🌾 しいくいん|visiting s=zzz+ng 🚶 たずねている|spotted tt+!ed 👀 みつけた'},
+ {id:'o4l',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑫',tip:TO,
+  w:'lucky ck 🍀 ラッキー|grin gr 😁 にっこり|pocket ck 👖 ポケット|swings ng - ブランコ（たくさん）|handstand nd 🤸 さかだち|wait ai ⏳ まつ|lost o 😢 まいごの・なくした|luck ck 🍀 うん|frown ow=ow 😠 しかめっつら|hunt u 🔍 さがす|branch ch 🌿 えだ|torn or - やぶれた|near ea 📍 ちかく|stinging ng 🐝 ちくちくさす|nettle tt+!le 🌿 イラクサ（ちくちくするくさ）|been ee - 〜だった|stung ng 🐝 さされた|never er 🙅 けっして〜ない|after er - あとで・おいかけて|pack ck 🎒 つめる'},
+ {id:'o4m',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑬',tip:TO,
+  w:'picnic ic 🧺 ピクニック|trek e 🥾 ながいたび・ハイキング|set e - セット|pointed oi+!ed 👉 ゆびさした|going !o+ng 🚶 いっている|steep ee ⛰️ けわしい|much ch - たくさん|worn or - すりきれた|far ar 🔭 とおい|only o=oh ☝️ 〜だけ|summit mm 🏔️ ちょうじょう|fooling oo+ng 🤪 ふざける|last st 🔚 さいご|watched a=aw+!ed 📺 みた|pretend pr 🎭 〜のふりをする|their th+ei=air - かれらの|base a_e 🏠 きち|city c=sss 🏙️ まち|dressed ss+!ed 👗 ふくをきた|call !all 📞 よぶ・でんわ'},
+ {id:'o4n',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑭',tip:TO,
+  w:'shed sh 🛖 ものおき|think th+nk 🤔 おもう|pretending pr+ng 🎭 〜のふりをしている|wicked ck+!ed 😈 わるい|plan pl 📝 けいかく|steal ea 🦹 ぬすむ|cash sh 💵 おかね|hang ng - ぶらさがる|pardon ar+o=uh ❓ もういちどいって|sprang spr+ng ⬆️ とびだした|sped e 💨 はやくすすんだ|growling ow=ow+ng 🐶 うなっている|crunching ch+ng 😬 ガリガリかむ|cars ar 🚗 くるま（たくさん）|tables a_e - テーブル|poster o=oh+er 🖼️ ポスター|plants pl 🌿 しょくぶつ|clothes o_e+th 👕 ふく|invented !ed 💡 はつめいした|fit i 💪 げんきな'},
+ {id:'o4o',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑮',tip:TO,
+  w:'pounds ou+nd 💷 ポンド（おかね）|bought ou=aw+!gh 🛍️ かった|called !all+!ed 📞 よんだ・なまえをつけた|give i+!e 🎁 あげる|path th 🛤️ こみち|baa aa=ar 🐑 メー（ひつじのなきごえ）|asked sk+!ed ❓ きいた|sheep sh+ee 🐑 ひつじ|lead ea 🦮 リード・ひも|deep ee 🕳️ ふかい|sank nk ⬇️ しずんだ|boot oo 👢 ながぐつ|den e ⛺ ひみつきち|branches ch 🌿 えだ（たくさん）|logs o 🪵 まるた|began e=ih ▶️ はじめた|splashed spl+sh+!ed 💦 バシャンとはねた|getting tt+ng - とっている・なってきた|we\'re:!e - 👪 わたしたちは〜です|rained ai+!ed 🌧️ あめがふった'},
+ {id:'o4p',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑯',tip:TO,
+  w:'week ee 📅 しゅう|stopped pp+!ed 🛑 とまった|can\'t:a - 🙅 〜できない|shh sh 🤫 しーっ|shopping sh+pp+ng 🛒 かいもの|smart ar 👔 きちんとした|know kn=nnn+ow 💡 しっている|lipstick ck 💄 くちべに|paws aw 🐾 あし（どうぶつの）|lorry or=aw+rr 🚚 トラック|skip sk 🪢 なわとび|tied ie 🪢 むすんだ|tug u 🪢 ひっぱる|war ar=or ⚔️ せんそう・たたかい|threw th+ew=oo 🤾 なげた|pull u=oo+ll 💪 ひっぱる|easy ea+s=zzz 👌 かんたん|playing ay+ng 🎲 あそんでいる|football oo+!all ⚽ サッカー|kicked ck+!ed 🦵 けった'},
+ {id:'o4q',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑰',tip:TO,
+  w:'landed nd+!ed 🛬 おりた・ちゃくちした|bush u=oo+sh 🌳 しげみ|case a_e 💼 かばん・ケース|important or ❗ たいせつな|officer ff+c=sss+er 👮 けいかん|stolen o=oh 🦹 ぬすまれた|excuse x+u_e+s=zzz 🙏 ゆるす|ah ah=ar - ああ|sandwiches nd+ch 🥪 サンドイッチ|weekend ee+nd 📅 しゅうまつ|stars ar ✨ ほし（たくさん）|night i=eye+!gh 🌙 よる|perfect er+ct 💯 かんぺき|sunbeds u+e 🛏️ ひなたぼっこベッド|starbeds ar 🛏️ ほしをみるベッド|dipper pp+er 🥄 ひしゃく|find i=eye+nd 🔍 みつける|cooking oo+ng 🍳 りょうり|bright i=eye+!gh ✨ あかるい・ひかる|twins tw 👯 ふたご'},
+ {id:'o4r',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑱',tip:TO,
+  w:'done o=uh ✅ おわった|there\'s:th+er=air - 👉 〜がある|shock sh+ck 😲 びっくり|stilts st - たけうま|clowns ow=ow 🤡 ピエロ（たくさん）|juggling gg+ng 🤹 ジャグリング|other o=uh+th+er - ほかの|rings ng ⭕ わっか|bent e - まげた・かがんだ|shook sh+oo 🤝 ふった・あくしゅした|way ay 🛤️ みち|lent e 🤝 かした|skateboard a_e+oa=or 🛹 スケボー|trick ck 🌟 わざ|ramp mp 🛹 スロープ|stood oo 🧍 たった|shouted ou+!ed 📣 さけんだ|keeper ee+er 🧑 かんりにん|paint ai 🎨 ペンキ・ぬる|shelf sh - たな'},
+ {id:'o4s',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑲',tip:TO,
+  w:'level e 📏 まっすぐ・たいら|slid i 🛝 すべった|odd dd 🤔 へんな|supper pp+er 🍽️ ばんごはん|topping pp+ng 🍕 トッピング|upside i_e 🙃 うえがわ|eyes !eye 👀 め|tested !ed 👁️ しらべた|or or - または|best e 🥇 いちばんいい|lenses e 👓 レンズ|birthday ir+th+ay 🎂 たんじょうび|bongo ng 🥁 ボンゴ（たいこ）|drums u 🥁 たいこ|fab a 🌟 すてき|presents pr 🎁 プレゼント|contest st 🏆 しょうぶ|teams ea 👥 チーム（たくさん）|team ea 👥 チーム|wins i 🏆 かつ'},
+ {id:'o4t',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば⑳',tip:TO,
+  w:'candles nd+!le 🕯️ ろうそく（たくさん）|upset u 😢 かなしい・おこった|lit i 🔥 ひをつけた|hiss ss 🐍 シューッ|fizz zz ✨ シュワシュワ|pop o 💥 ポン|seal ea 🦭 あざらし|perhaps er 🤔 たぶん|food oo 🍽️ たべもの|if i - もし|comes o=uh+me=mmm 👋 くる|end nd 🔚 おわり|sent e 📨 おくった|rescue ue 🛟 きゅうじょ|needs ee - ひつよう|better tt+er 👍 もっといい|glad a 😊 うれしい|he\'s:!e - 👦 かれは〜です|saying ay+ng 💬 いっている'},
+ {id:'o5a',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば①',tip:TO,
+  w:'looking oo+ng 👀 見ている|pirates ir=eyer+a_e 🏴‍☠️ かいぞくたち|magic g=juh ✨ まほう|glow gl+ow ✨ ひかる|working or=er+ng ✨ はたらいている・きいている|smaller !all+er 🤏 もっとちいさい|windows nd+ow 🪟 まど（ふくすう）|glowing ow+ng ✨ ひかっている|picked ck+!ed 🤲 ひろった|coconut o=oh 🥥 ココナッツ|adventure t=chuh+ure 🗺️ ぼうけん|pirate ir=eyer+a_e 🏴‍☠️ かいぞく|frightened i=eye+!gh+!ed 😨 こわがって|everything er+y=ee+th+ng 🌐 ぜんぶ|slippers pp+er 🩴 スリッパ|coming o=uh+ng 🚶 きている|bigger gg+er ⬆️ もっとおおきい|mrs !mrs - 〜さん(夫人)|village ll+a=ih+g=juh 🏘️ むら|mountains ou+ai=ih 🏔️ やまやま'},
+ {id:'o5b',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば②',tip:TO,
+  w:'lovely o=uh+ly 😍 すてき|snowman ow+a ☃️ ゆきだるま|snowballs ow+!all ⚪ ゆきだま（ふくすう）|pulling u=oo+ll+ng 💪 ひっぱっている|toboggan o+gg 🛷 そり|boys oy 👦 おとこのこたち|boy\'s:oy - 👦 おとこのこの|yelled ll+!ed 📣 さけんだ|lived i+!ed 🏠 すんでいた|snowball ow+!all ⚪ ゆきだま|castle a=ar+!t+!le 🏰 おしろ|witches tch 🧙‍♀️ まじょたち|turned ur+!ed 🔄 〜になった・まがった|gran gr 👵 おばあちゃん|witch\'s:tch - 🧙‍♀️ まじょの|keys ey 🔑 かぎ（ふくすう）|locked ck+!ed 🔒 かぎをかけた|people eo=ee+!le 👥 ひとびと|adventures t=chuh+ure 🗺️ ぼうけん（ふくすう）|gran\'s:a - 👵 おばあちゃんの'},
+ {id:'o5c',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば③',tip:TO,
+  w:'jumping mp+ng 🤸 とびはねる|bounced ou+c=sss+!ed 🤸 はねた|didn\'t:i - 🙅 しなかった|dragons dr+o=uh 🐉 ドラゴンたち|flew fl+ew=oo 🕊️ とんだ|dragon\'s:dr+o=uh - 🐉 ドラゴンの|ceiling c=sss+ei=ee+ng ⬆️ てんじょう|trap tr 🚪 （trapdoorで）ゆかのとびら|cellar c=sss+ll+ar=er 🏚️ ちかしつ|dark ar 🌑 くらい|spooky oo 👻 こわい・ぶきみな|sheet sh+ee 🛏️ シーツ|ghost gh=guh+o=oh 👻 おばけ|whatsit wh+a=aw ❓ なんとかってもの|lady a=ay+y 👩 おんなのひと|museum !u+s=zzz+e=ee 🏛️ はくぶつかん|money o=uh+ey 💰 おかね|bring br+ng 🤲 もってくる・つれてくる|surprise ur+i_e 🎁 サプライズ|snooker oo+er 🎱 ビリヤード'},
+ {id:'o5d',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば④',tip:TO,
+  w:'brilliant br+ll 🤩 すばらしい|ill ll 🤒 びょうき|mr !mr 👨 〜さん（おとこ）|reading ea+ng 📖 よんでいる|corner or+er 📐 すみ・コーナー|knights kn=nnn+i=eye+!gh 🛡️ きしたち|ago a=uh+o=oh ⏳ 〜まえに|project pr+ct 📝 しらべがくしゅう|fair ai=air ⚖️ こうへいな|knight kn=nnn+i=eye+!gh 🛡️ きし|why wh+y=eye ❓ なぜ|girls ir 👧 おんなのこたち|skateboarding a_e+oa=or+ng 🛹 スケボー|blow bl+ow 😩 もう！（ざんねん）|yuk u 🤢 うえー|dresses dr+ss 👗 ドレス（ふくすう）|laughed au=ah+gh=fff+!ed 😂 わらった|amazed a_e 😲 びっくりした|we\'ll:!e - - わたしたちは〜する|ask sk ❓ たずねる'},
+ {id:'o5e',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑤',tip:TO,
+  w:'wants a=aw 🙏 ほしい・したい|meeting ee+ng 🗣️ かいぎ|argued ar+ue 😠 けんかした|spoke sp+o_e 🗣️ はなした|won\'t:o=oh - 🙅 〜しない|argue ar+ue 😠 けんかする|holiday ay 🧳 りょこう・やすみ|stayed ay+!ed 🏡 とまった・のこった|cottage tt+a=ih+g=juh 🏡 ちいさないえ|sailing ai+ng ⛵ ヨット・ふなあそび|fishing sh+ng 🎣 つり|thing th+ng 📦 もの|posted o=oh+!ed 📮 だした（ゆうびん）|wish sh 🌠 〜だったらいいのに|joke o_e 😜 じょうだん・いたずら|laugh au=ah+gh=fff 😂 わらう|across a=uh+cr+ss ↔️ わたって・よこぎって|real ea ✔️ ほんものの|believe ie=ee 🙏 しんじる|photographs ph=fff+o=oh 📷 しゃしん（ふくすう）'},
+ {id:'o5f',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑥',tip:TO,
+  w:'groaned gr+oa+!ed 😩 うなった|you\'ve:!ou - - あなたは〜した|worried or=uh+rr+ie=ee 😟 しんぱいした|drove dr+o_e 🚗 うんてんした|glowed ow+!ed ✨ ひかった|race a_e+c=sss 🏁 レース|would ou=oo+!l - 〜だろう|say ay 💬 いう|mind i=eye+nd ⚠️ きをつける|baron ar=ah+o=uh 🎩 だんしゃく|ha a 😆 ハッ（わらい）|changed ch+a_e+ng=njuh 🔄 かえた|signpost i=eye+!g+o=oh 🪧 みちしるべ|which wh+ch ❓ どちら|grrr rr 😡 ぐぬぬ|skidded sk+dd+!ed 🚗 すべった|crashed cr+sh+!ed 💥 ぶつかった|through th+ou=oo+!gh ➡️ 〜をとおって|fence c=sss 🚧 さく・フェンス|hold o=oh+ld ✊ つかまる'},
+ {id:'o5g',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑦',tip:TO,
+  w:'behind e=ee+i=eye+nd 🔙 うしろに|front o=uh+nt ⬆️ まえ|winning nn+ng 🏆 かっている・かちの|dangerous a=ay+ng=njuh+er+ou=uh ⚠️ あぶない|broke br+o_e 💥 こわれた|baron\'s:ar=ah+o=uh - 🎩 だんしゃくの|hooray oo+ay 🎉 ばんざい|apron a=ay+pr+o=uh 🧑‍🍳 エプロン|hands nd 👐 て（りょうて）|nails ai 💅 つめ|fuss ss 😫 おおさわぎ|troll tr+o=oh+ll 👹 トロル|trolls tr+o=oh+ll 👹 トロルたち|suddenly dd+ly ⚡ とつぜん|sang ng 🎵 うたった|likes i_e ❤️ すき|tuck ck 🍽️ （tuckinで）めしあがれ|slug sl 🐌 なめくじ|slime sl+i_e 🟢 ぬるぬる|jelly ll+y 🍮 ゼリー'},
+ {id:'o5h',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑧',tip:TO,
+  w:'mint nt 🍬 ミント（あめ）|another a=uh+o=uh+th+er - もうひとつの|mints nt 🍬 ミント（あめ）|yummy mm+y 😋 おいしい|seaside ea+i_e 🏖️ うみべ|bodyboards y=ee+oa=or 🏄 ボディボード（ふくすう）|could ou=oo+!l - できた・できるかも|ride i_e 🏄 のる|waves a_e 🌊 なみ（ふくすう）|later a=ay+er ⏳ あとで|sold o=oh+ld 🏷️ うっていた|each ea+ch - それぞれ|treat tr+ea 🎁 ごほうび|choose ch+oo+s=zzz ☝️ えらぶ|bodyboard y=ee+oa=or 🏄 ボディボード|afternoon er+oo 🌇 ごご|rolling o=oh+ll+ng 🌊 ころがる|rode o_e 🏄 のった|having ng - 〜している|gasped sp+!ed 😲 はっといきをのんだ'},
+ {id:'o5i',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑨',tip:TO,
+  w:'whatever wh+a=aw+er ❓ いったいなにが|own ow - じぶんの|should ou=oo+!l+sh - 〜すべき|whoever wh=huh+o=oo+er ❓ いったいだれが|thought th+ou=aw+!gh 🤔 おもった|sighed i=eye+!gh+!ed 😮‍💨 ためいきをついた|crowd cr+ow=ow 👥 ひとだかり|grew gr+ew=oo 📈 おおきくなった|enjoying oy+ng 😄 たのしんでいる|photo ph=fff+o=oh 📷 しゃしん|please pl+ea+s=zzz 🙏 おねがい|take a_e 🤲 つれていく|taken a_e 📸 とられる|tide i_e 🌊 しお（うみ）|soaked oa+!ed 💦 びしょぬれ|mistake a_e ❌ まちがい|aircraft ai=air+a=ar+ft ✈️ ひこうき|bi-plane:i=eye+a_e - 🛩️ ふくようき|when wh+e ⏰ 〜のとき・いつ|first-ever:ir+er - 1️⃣ はじめての'},
+ {id:'o5j',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑩',tip:TO,
+  w:'air ai=air 🌬️ くうき・そら|shows sh+ow 🎪 ショー（ふくすう）|show sh+ow 🎪 ショー|flying fl+y=eye+ng ✈️ とんでいる|circus !c+ir 🎪 サーカス|planes pl+a_e ✈️ ひこうき（ふくすう）|together o=uh+th+er 🤝 いっしょに|i\'d:!i - - わたしは〜したい|standing st+nd+ng 🧍 たっている|wing ng 🪽 つばさ|walkers a=aw+!l+er 🚶 あるくひと|brave br+a_e 💪 ゆうかんな|talk a=aw+!l 🗣️ はなす|learn ea=er 📚 ならう|sure s=shh+ur=or ✅ たしかな|snapped sn+pp+!ed 😠 どなった|she\'s:!e - - かのじょは〜です|tell ll 🗣️ おしえる|petrol tr+o=uh ⛽ ガソリン|cans a 🥫 かん（ふくすう）'},
+ {id:'o5k',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑪',tip:TO,
+  w:'late a_e ⏰ おそい|no-one:!o - 🚫 だれも〜ない|seen ee 👀 見た|before !e+or - 〜のまえに|passengers ss+ng=njuh+er 🎫 じょうきゃくたち|surprised ur+i_e 😲 おどろいた|banner nn+er 🚩 たれまく|passenger ss+ng=njuh+er 🎫 じょうきゃく|service er+c=sss 🛎️ サービス|waved a_e 👋 てをふった|exciting x+c=sss+!i+ng 🤩 わくわくする|doesn\'t:oe=uh+s=zzz - 🙅 しない|whenever wh+en+er ⏰ 〜するときはいつも|learned ea=er+!ed 📚 おぼえた|recorder e=ih+or+er 🎵 リコーダー|what\'s:wh+a=aw - ❓ 〜はなに？|matter tt+er ❓ もんだい|rats a 🐀 ネズミたち|town ow=ow 🏘️ まち|pretty pr+e=ih+tt+y 🌸 きれいな'},
+ {id:'o5l',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑫',tip:TO,
+  w:'past a=ar+st ➡️ そばをとおって|hear ea 👂 きこえる|band nd 🎺 がくたい|mayor ay+or=er 🏛️ しちょう|rid i 🧹 とりのぞく|odd-looking:dd+oo+ng - 🤡 へんなかっこうの|onto nt - 〜のうえへ|pipe i_e 🎶 ふえ|once !o+c=sss - すぐに・いちど|piper\'s:i=eye+er - 🎶 ふえふきの|love o=uh+v ❤️ だいすき|piper i=eye+er 🎶 ふえふき|gone o 👋 いなくなった|phew ph=fff+ew=you 😮‍💨 ふう（ほっと）|letter tt+er ✉️ てがみ|uncle !le 👨 おじさん|exploring x+pl+or+ng 🧭 たんけんする|feed ee 🍽️ えさをやる|kitten tt+en 🐱 こねこ|it\'ll:i - - それは〜だろう'},
+ {id:'o5m',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑬',tip:TO,
+  w:'puppy pp+y 🐶 こいぬ|gerbil g=juh+er 🐭 スナネズミ|arrived ar=uh+i=eye+!ed 📍 ついた|stuff st+ff 📦 もの・にもつ|carry ar=ah+y 📦 はこぶ|gently g=juh+nt+y 🤲 そっと|meet ee 🤝 あう|knew kn=nnn+ew=you 💡 しっていた|least ea+st - すくなくとも|eats ea 🍽️ たべる|crickets cr+ck 🦗 コオロギ|flies fl+ie 🪰 ハエ|worms or=er 🪱 ミミズ|escape sc+a_e 🏃 にげる|spray spr+ay 💦 ふきかける|i\'ll:!i - - わたしは〜する|few ew=you - すこしの|weeks ee 📅 しゅうかん|beautiful !eau ✨ うつくしい|we\'ve:!e - - わたしたちは〜した'},
+ {id:'o5n',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑭',tip:TO,
+  w:'garter ar+er 🐍 ガーター（ヘビのしゅるい）|quite qu+i_e - まったく|harmless ar+ss 😊 あぶなくない|handle nd+!le ✋ さわる|settle tt+!le 🏠 おちつく|snakes sn+a_e 🐍 ヘビたち|shame sh+a_e 😢 ざんねん|pets e 🐾 ペット（ふくすう）|every er+y - まい〜・すべての|held ld 🤗 だいた・もった|afraid fr+ai 😨 こわがって|amazing a=ay+ng 🤩 すごい|creatures cr+ea+t=chuh 🐍 いきもの|message ss+a=ih+g=juh 💬 メッセージ|year ea 📅 １ねん|keep ee 🤫 まもる・かう|return e=ih+ur 🔁 おかえし|board oa=or 🎲 ボード・いた|more or ➕ もっと|than th+a - 〜より'},
+ {id:'o5o',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑮',tip:TO,
+  w:'showed sh+ow+!ed 👀 見せた|anywhere a=eh+y=ee+wh+er=air 🌍 どこへでも|land nd 🛬 くに・おりる|dinosaurs i=eye+au=or 🦖 きょうりゅうたち|dinosaur\'s:i=eye+au=or - 🦕 きょうりゅうの|while wh+i_e ⏳ 〜のあいだ|leaves ea 🍃 はっぱ|ate a_e 🍽️ たべた|match tch ⚽ しあい|score sc+or ⚽ （ゴールを）きめる|goal oa 🥅 ゴール|minute u=ih ⏱️ いっぷん|missed ss+!ed ❌ はずした|maybe ay+e=ee 🤔 たぶん|practise pr+ct 💪 れんしゅうする|spaceship sp+a_e+c=sss+sh 🚀 うちゅうせん|heading ea=eh+ng ➡️ むかっている|answered !w+er+!ed 💬 こたえた|reached ea+ch+!ed 📍 ついた|any a=eh+y - なにか・どれか'},
+ {id:'o5p',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑯',tip:TO,
+  w:'work or=er 💼 しごと|decided e=ih+c=sss+i_e ✅ きめた|alone a=uh+o_e 🧍 ひとりで|begin e=ih+g ▶️ はじまる|place pl+a_e+c=sss 📍 ばしょ|ever er - いままでで|parks ar 🌳 こうえん（ふくすう）|fetch tch 🦴 とってくる|cats a 🐈 ねこたち|started st+ar+!ed ▶️ はじめた・かけた|grabbed gr+bb+!ed ✊ つかんだ|himself lf - じぶんで|wasn\'t:a=aw+s=zzz - - 〜ではなかった|carrying ar=ah+y=ee+ng 📦 はこんでいる|wonder o=uh+er 🤔 ふしぎにおもう|theatre th+ea=ee+re=er 🎭 げきじょう|mistakes a_e ❌ まちがい（ふくすう）|wrong wr=rrr+ng ❌ まちがった|dear ea 😵 おやおや|tidy i=eye+y 🧹 かたづける'},
+ {id:'o5q',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑰',tip:TO,
+  w:'lazy a=ay+y 🦥 なまけた|ironing !i+ng 👕 アイロンがけ|bottle tt+!le 🍾 びん|vanishing sh+ng 👻 きえる|bits i 🧩 かけら・ぶぶん|rubbed bb+!ed ✋ こすった|wizard\'s:ar=er - 🧙 まほうつかいの|computer o=uh+u=you+er 💻 コンピューター|disks sk 💾 ディスク|being e=ee+ng - 〜されている|attacked tt+ck+!ed 💥 おそわれた|pleased pl+ea+s=zzz+!ed 😊 よろこんだ|tunnel nn 🕳️ トンネル|everywhere y=ee+wh+!ere 🌍 どこでも|tapped pp+!ed 👊 かるくたたいた|underground er+gr+ou+nd ⛏️ ちかに|elves lv 🧝 こびとたち|shy sh+y=eye 🙈 はずかしがりや|echo ch=kuh+o=oh 🔊 こだま|hello ll+o=oh 👋 こんにちは'},
+ {id:'o5r',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑱',tip:TO,
+  w:'gold o=oh+ld 🪙 きん|signs i=eye+!g 🪧 かんばん|lights i=eye+!gh 💡 あかり（ふくすう）|caves a_e 🕳️ どうくつ（ふくすう）|busy u=ih+s=zzz+y 🏃 いそがしい・にぎやかな|fed e 😩 （fedupで）うんざり|ark ar 🚢 はこぶね|animals a+i 🐾 どうぶつたち|drown dr+ow=ow 🌊 おぼれる|water\'s:a=aw+er - 💧 みずが|cover o=uh+er 🌊 おおう|worry or=uh+rr+y 😟 しんぱいする|save a_e 🛟 たすける|twos tw=tuh+o=oo ✌️ ２ひきずつ|elephants ph=fff 🐘 ゾウたち|crocodiles cr+i_e 🐊 ワニたち|camel a 🐪 ラクダ|leave ea 👋 おいていく|sailed ai+!ed ⛵ ふねですすんだ|floated fl+oa+!ed 🛟 うかんだ'},
+ {id:'o5s',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑲',tip:TO,
+  w:'news ew=you+s=zzz 📰 しらせ|expecting x+ct+ng 🤰 （あかちゃんが）うまれるよてい|buggy gg+y 👶 ベビーカー|scruffy scr+ff+y 😕 ぼろぼろの|wheel wh+ee 🛞 しゃりん・タイヤ|needed ee ❗ ひつようだった|mattress tt+ss 🛏️ マットレス|miss ss 👩‍🏫 〜せんせい|puzzled zz 🤔 ふしぎそうな|babies a=ay+ie=ee 👶 あかちゃんたち|rattle tt+!le 🪇 ガラガラ|funny nn+y 😆 おもしろい|noise oi+s=zzz 🔊 おと|chart ch+ar 📊 ひょう|brought br+ou=aw+!gh 🤲 つれてきた|blocks bl+ck 🧱 ブロック|digger gg+er 🚜 ショベルカー|excited x+c=sss+i=eye+!ed 🤩 わくわくした|dug u ⛏️ ほった|trench tr+ch ⛏️ みぞ'},
+ {id:'o5t',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば⑳',tip:TO,
+  w:'classroom a=ar+ss+oo 🏫 きょうしつ|diggers gg+er 🚜 ショベルカー（ふくすう）|talked a=aw+!l+!ed 🗣️ はなした|photograph ph=fff+o=oh 📷 しゃしん|driver dr+i=eye+er 🧑‍✈️ うんてんしゅ|shout sh+ou 📣 おおごえをだす|blackberries ck+ie=ee 🫐 ブラックベリー|bushes u=oo+sh 🌳 しげみ（ふくすう）|thorns th+or 🌵 とげ|sharp sh+ar 🔪 するどい|clippers cl+pp+er ✂️ せんていばさみ|stems st 🌿 くき|isn\'t:s=zzz - - 〜ではない|these th+e_e+s=zzz 👇 これら|free fr+ee 🕊️ じゆうに・ぬけだして|prince pr+c=sss 🤴 おうじ|princess pr+c=sss+ss 👸 おひめさま|lend nd 🤝 かす|dust st 🌫️ ほこり|cobwebs bw 🕸️ クモのす'},
+ {id:'o5u',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば㉑',tip:TO,
+  w:'even !e - 〜さえ|kiss ss 💋 キスする|wakes a_e ⏰ めをさます|knows kn=nnn+ow 💡 しっている|kissed ss+!ed 💋 キスした|woke o_e ⏰ めをさました|sleeping ee+ng 😴 ねむっている|beauty !eau+y 👸 びじょ|tracking tr+ck+ng 👣 あとをつけている|track tr+ck 👣 あとをつける|hid i 🙈 かくれた|sniff sn+ff 👃 くんくん|wouldn\'t:ou=oo+!l - 🙅 〜しようとしなかった|around ar=uh+ou+nd 🔄 まわりを|herd er 🦓 むれ|creep cr+ee 🕵️ こっそりすすむ|pressed pr+ss+!ed 👆 おした|scared sc+a_e 😨 こわがらせた・こわがった|rangers a=ay+ng=njuh+er 👮 レンジャーたち|chased ch+a_e 🏃 おいかけた'},
+ {id:'o5v',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば㉒',tip:TO,
+  w:'ranger a=ay+ng=njuh+er 👮 レンジャー|saved a_e 🛟 たすけた|crisps cr+sp 🥔 ポテトチップス|eek ee 😱 ひゃっ|gotcha tch 😜 ひっかかった|cried cr+ie 📣 さけんだ|loves o=uh+v ❤️ だいすき|tricks tr+ck 😜 いたずら（ふくすう）|explained x+pl+ai+!ed 💬 せつめいした|lips i 👄 くちびる|smirk sm+ir 😏 にやにやわらい|those th+o_e+s=zzz 👉 あれら|sweets sw+ee 🍬 あめ（ふくすう）|squirts qu+ir 💦 ふきだす|voice oi+c=sss 🗣️ こえ|chance ch+a=ar+c=sss 🎯 チャンス|gets e - 〜する・つかまえる|i\'ve:!i - - わたしは〜した|leaned ea+!ed 👂 みをのりだした|listened !t+!ed 👂 きいた'},
+ {id:'o5w',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば㉓',tip:TO,
+  w:'carefully a_e+ll+y 👂 ちゅういして|ready ea=eh+y ✅ じゅんびができた|try tr+y=eye 💪 ためす|makes a_e 🛠️ つくる・〜させる|dribble dr+bb+!le 💧 たらたらこぼす|probably pr+bl 🤔 たぶん|rude u_e 😳 しつれいな|bunch ch 💐 たば|squirt qu+ir 💦 ふきだす|smiled sm+i_e 😊 ほほえんだ|nothing o=uh+th+ng 🚫 なにも〜ない|waiting ai+ng ⏳ まっている|agree a=uh+gr+ee 👍 さんせいする|dinghy ng+!h 🛟 ゴムボート|pumped mp+!ed 💨 くうきをいれた|patch tch 🩹 あてぎれ|weir ei=ee 🌊 せき（かわ）|spot sp 📍 ばしょ|paddled dd 🚣 こいだ|boats oa 🛥️ ふねたち'},
+ {id:'o5x',g:'ort5',chunk:'Level 5',name:'ORT　Level 5 の ことば㉔',tip:TO,
+  w:'danger a=ay+ng=njuh+er ⚠️ きけん|careful a_e+ful ⚠️ きをつける|engine ng=njuh ⚙️ エンジン|camping mp+ng 🏕️ キャンプ|cows ow=ow 🐄 うしたち|farmhouse ar+ou 🏡 のうか|today o=uh+ay 📅 きょう|cooked oo+!ed 🍳 りょうりした|worse or=er 📉 もっとひどい|helicopter\'s:er - 🚁 ヘリコプターが|field ie=ee+ld 🌾 はたけ・のはら|bags a 🛍️ ふくろ（ふくすう）|stones st+o_e 🪨 いし|laughing au=ah+gh=fff+ng 😄 わらっている'}
 ];
-const S=RAW.map(s=>({...s,w:s.w.split('|').map(x=>{const [w,p,e,j,say]=x.split(' ');return {w,p,e,j,say:say||w,tip:s.tip,bd:!!s.bd,snd:s.snd||{}}})}));
+const SIGHT=new Set('a the is i my to you we he she me be of was said are do does go no so oh have one once come some what who where there their they were your her his has as like love give live put want any many could would should two four eye says been very here from friend school today small all ball call walk talk water mrs mr'.split(' '));
+const DICT={};
+const TIPB='あなの ことばを きいて うとう。スペースキーで いまの ことばを もう一回';
+const TIPS='ことばを 1つ うつたびに よみあげるよ。スペースキーで いまの ことばを もう一回';
+function mkTok(raw,p){const L2=raw.replace(/[^A-Za-z]/g,''),w=L2.toLowerCase();return {raw,w,p:p??null,say:raw.replace(/[^A-Za-z']/g,'')||raw}}
+function mkPh(txt,e,j,tip,patted){
+  const toks=txt.split(patted?'~':/\s+/).filter(Boolean).map(t=>{if(patted){const m=t.match(/^(.*?):([a-z_!+=*-]*)$/);return m?mkTok(m[1],m[2]):mkTok(t,null)}return mkTok(t,null)});
+  const disp=toks.map(t=>t.raw).join(' ');
+  return {ph:1,toks,w:disp,p:'',e,j,say:disp,tip,bd:false,snd:{},n:toks.reduce((a,t)=>a+t.w.length,0)};
+}
+const isPh=x=>x.includes('~')||/[^a-z]/.test(x);
+const S=RAW.map(s=>({...s,w:s.w.split('|').map(x=>{const [w,p,e,j,say]=x.split(' ');if(isPh(w))return mkPh(w,e,j,s.tip,true);return {w,p,e,j,say:say||w,tip:s.tip,bd:!!s.bd,snd:s.snd||{}}})}));
+for(const s of S)for(const x of s.w)if(!x.ph&&!DICT[x.w])DICT[x.w]={p:x.p,snd:x.snd};
+const BASE=S.length;
+function applyExt(d){
+  if(!d||!Array.isArray(d.stages))return;
+  S.length=BASE;
+  for(const g of d.stages){if(!g.id||!Array.isArray(g.sents)||!g.sents.length)continue;
+    S.push({id:g.id,g:g.g,chunk:g.chunk||'ぶん',name:g.name||'',tip:g.blank?TIPB:TIPS,sent:1,w:g.sents.map(([t,e,j,b])=>{const x=mkPh(String(t),e||'-',j||'',g.blank?TIPB:TIPS,false);if(Array.isArray(b)){const B=new Set(b.map(v=>String(v).toLowerCase().replace(/[^a-z]/g,'')));x.toks.forEach(t=>{t.bl=B.has(t.w)})}return x})})}
+}
+applyExt(load('pm-m-ext',null));
 
 const ROUND=5;
 const $=id=>document.getElementById(id);
@@ -484,7 +673,7 @@ function renderMenu(){
     return `<div class="stc"><button class="st ${G.find(g=>g.k===s.g)?.nx?'next':''}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${msg}</i></button><div class="path">${pts}</div></div>`};
   let nx=false;
   $('groups').innerHTML=G.map(g=>{const head=g.nx&&!nx?(nx=true,'<h2 class="lv">つぎのレベル</h2>'):'';return head+`<h3>${g.t}<small>${g.s}</small>${g.cur?'<mark>いま ここ</mark>':''}</h3><div class="stages">${S.map((s,n)=>s.g===g.k?card(s,n):'').join('')}</div>`}).join('');
-  const g=Object.keys(hist).filter(w=>hist[w].ok);
+  const g=Object.keys(hist).filter(w=>hist[w].ok&&!/[^a-z]/.test(w));
   $('gN').textContent=g.length?g.length+'こ':'';
   $('gList').innerHTML=g.map(w=>`<li>${esc(w)}</li>`).join('');
   $('gEmpty').hidden=g.length>0;
@@ -503,6 +692,7 @@ setInterval(()=>{if(st.screen==='play')renderStats()},500);
 
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function pick(s){
+  if(s.sent){const n=Math.min(4,s.w.length),st0=Math.floor(Math.random()*(s.w.length-n+1));return s.w.slice(st0,st0+n)}
   /* words missed before come back first, so they can become "できるようになった" */
   const weak=shuffle(s.w.filter(x=>hist[x.w]?.m&&!hist[x.w]?.ok)).slice(0,2);
   const rest=shuffle(s.w.filter(x=>!weak.includes(x)));
@@ -526,7 +716,8 @@ function bossSVG(c){return `<svg viewBox="0 0 260 200" aria-hidden="true"><ellip
 </g></svg>`}
 function hpUpdate(){
   if(st.lv!==3)return;
-  const tot=st.list.reduce((a,x)=>a+x.w.length,0),dmg=st.list.slice(0,st.i).reduce((a,x)=>a+x.w.length,0)+st.pos;
+  const ln=x=>x.ph?x.n:x.w.length,c=cur();
+  const tot=st.list.reduce((a,x)=>a+ln(x),0),dmg=st.list.slice(0,st.i).reduce((a,x)=>a+ln(x),0)+(c&&c.ph?c.toks.slice(0,st.ti).reduce((a,t)=>a+t.w.length,0):0)+st.pos;
   const r=Math.max(0,(tot-dmg)/tot);$('hpBar').style.width=(r*100)+'%';$('hpBar').classList.toggle('low',r<.3);$('hpTxt').textContent=(tot-dmg)+'/'+tot;
 }
 function bossFx(cls){const b=$('boss');b.classList.remove('hit','big','atk');void b.offsetWidth;b.classList.add(cls)}
@@ -546,15 +737,17 @@ function start(n,lv){
   const s=S[n];if(lv==null)lv=nextLv(s.id);if(!isOpen(s.id,lv))lv=nextLv(s.id);
   mode=Math.min(lv,2);
   const bm=lv===3;document.body.classList.toggle('bossmode',bm);$('bossBox').hidden=!bm;
-  $('lvTag').textContent=bm?'':`${LV[lv].n}　${LV[lv].d}`;
-  if(bm){const [bn,bc]=BOSS[n%BOSS.length];$('bName').textContent=bn+' Lv.'+(n+1);$('boss').innerHTML=bossSVG(bc);$('boss').className='boss'}
+  const LVS=['ぶんを 見てうつ','つぎの ことばが かくれる','ディクテーション（きいて うつ）'];
+  $('lvTag').textContent=bm?'':`${LV[lv].n}　${s.sent?LVS[lv]:LV[lv].d}`;
+  if(bm){const [bn,bc]=BOSS[n%BOSS.length];$('bName').textContent=bn+' Lv.'+(S.filter((x,i)=>x.g===s.g&&i<=n).length);$('boss').innerHTML=bossSVG(bc);$('boss').className='boss'}
   scrollTo(0,0);
   Object.assign(st,{n,lv,ng:bm,koDone:false,list:pick(S[n]),i:0,miss:0,combo:0,maxc:0,t0:Date.now(),lock:false,missed:new Set(),grown:[]});
   show('play');word();focusK();
 }
 function cur(){return st.list[st.i]}
 function word(){
-  const w=cur();st.pos=0;st.wmiss=0;st.pm={};st.lock=false;st.shown=new Set();
+  const w=cur();st.pos=0;st.ti=0;st.wmiss=0;st.pm={};st.lock=false;st.shown=new Set();
+  $('word').classList.toggle('sent',!!w.ph);
   const ng=st.ng;
   $('pic').textContent=ng?'きいて うとう':w.e==='-'?w.j:w.e;$('pic').classList.toggle('txt',ng||w.e==='-');$('ja').textContent=ng||w.e==='-'?'':w.j;
   $('tip').innerHTML=w.tip;$('tip').hidden=ng||!w.tip;
@@ -563,7 +756,27 @@ function word(){
   tiles();dots();hpUpdate();say(w.say);
   $('playMon').firstElementChild.classList.remove('eat');
 }
+function tilesPh(bad){
+  const it=cur(),lv=st.lv;
+  $('word').innerHTML=it.toks.map((t,ti)=>{
+    let li=0;const done=ti<st.ti,now=ti===st.ti;
+    const P=lv===0&&t.p&&t.p!=='-'?(()=>{try{return pat(t.w,t.p)}catch(e){return new Set()}})():new Set();
+    const html=[...t.raw].map(ch=>{
+      if(!/[A-Za-z]/.test(ch))return `<span class="pn">${esc(ch)}</span>`;
+      const k=li++,typed=done||(now&&k<st.pos),cur0=now&&k===st.pos;
+      let hide=false,und=false;
+      if(!typed&&t.bl&&lv<2){if(now&&st.shown.has(ti+':'+k));else if(now)hide=true;else und=true}
+      else if(!typed){
+        if(st.ng||lv>=2){if(now&&!st.ng&&st.shown.has(ti+':'+k))hide=false;else if(now)hide=true;else und=true}
+        else if(lv===1&&!now)und=true;
+        else if(lv===1&&now&&P.has(k)&&!st.shown.has(ti+':'+k))hide=true;
+      }
+      const cls=['t',P.has(k)?'p':'',typed?'d':'',cur0?'c':'',now&&k===bad?'x':'',und?'u':''].join(' ');
+      return `<span class="${cls}">${hide?'?':und?'_':esc(ch)}</span>`}).join('');
+    return `<span class="tk${now?' now':''}">${html}</span>`}).join('');
+}
 function tiles(bad){
+  if(cur().ph){tilesPh(bad);return}
   const w=cur(),P=st.ng?new Set():pat(w.w,w.p);
   $('word').innerHTML=[...w.w].map((c,k)=>{
     const p=P.has(k),cls=['t',p?'p':'',k<st.pos?'d':'',k===st.pos?'c':'',k===bad?'x':''].join(' ');
@@ -576,8 +789,35 @@ function tiles(bad){
 function popUp(t,long){const p=$('pop');p.textContent=t;p.className='pop '+(long?'long':'en');void p.offsetWidth;p.classList.add('on')}
 function dots(){$('dots').innerHTML=st.list.map((_,k)=>`<i class="${k<st.i?'d':k===st.i?'c':''}"></i>`).join('')}
 
+function keyPh(c){
+  const it=cur(),t=it.toks[st.ti],w=t.w;
+  if(c===' '){say(t.say);return}
+  if(c===w[st.pos]){
+    let sd='';
+    if(t.p!=='-'){const D=t.p!=null?{p:t.p,snd:{}}:DICT[w]||(SIGHT.has(w)?null:{p:'',snd:{}});if(D&&!SIGHT.has(w)||t.p){try{sd=snd(w,D.p||'',D.snd).out[st.pos]}catch(e){sd=''}}}
+    st.pos++;
+    if(sd)say(sd);else tone(520+st.pos*60,.07);
+    const fin=st.pos===w.length,last=fin&&st.ti===it.toks.length-1;
+    if(st.lv===3)shoot(c,fin);
+    if(fin&&!last){const ss=t.say;setTimeout(()=>say(ss),sd?380:120);popUp(t.say);st.ti++;st.pos=0;tone(760,.08)}
+    hpUpdate();
+    if(last)wordDone();else tiles();
+  }else{
+    const at=st.ti+':'+st.pos;st.pm[at]=(st.pm[at]||0)+1;
+    st.miss++;st.wmiss++;st.combo=0;st.missed.add(it.w);tone(300,.12,'sine',.08);
+    const want=w[st.pos],bad=st.pos;
+    if(st.pm[at]>=2&&!st.ng){st.shown.add(at);say(L[want]||want)}
+    st.pos=0;
+    if(st.lv===3){bossFx('atk');popUp('ボスが かいふく！ ことばの さいしょから',true);hpUpdate()}
+    else popUp('ことばの さいしょから！',true);
+    tiles(bad);
+    const card=$('card');card.classList.remove('wob');void card.offsetWidth;card.classList.add('wob');
+  }
+  renderStats();
+}
 function key(c){
   if(st.screen!=='play'||st.lock)return;
+  if(cur().ph){keyPh(c);return}
   const it=cur(),w=it.w;
   if(c===' '){say(it.say);return}
   if(c===w[st.pos]){
@@ -611,7 +851,7 @@ function wordDone(){
   tiles();setTimeout(()=>say(it.say),550);
   const m=$('playMon').firstElementChild;m.classList.add('eat');
   tone(660,.1);setTimeout(()=>tone(880,.14),90);
-  setTimeout(()=>{st.i++;if(st.i>=st.list.length)finish();else word()},st.grown.at(-1)===it.w?2300:1700);
+  setTimeout(()=>{st.i++;if(st.i>=st.list.length)finish();else word()},st.grown.at(-1)===it.w?2300:it.ph?900+it.say.length*85:1700);
   renderStats();
 }
 function stamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
@@ -639,7 +879,7 @@ function finish(){
   if(st.lv===3&&!st.koDone){st.koDone=true;st.lock=true;$('boss').classList.add('ko');popUp('ボスを たおした！',true);tone(523,.15);setTimeout(()=>tone(659,.15),150);setTimeout(()=>tone(784,.3),300);setTimeout(finish,1700);return}
   document.body.classList.remove('bossmode');
   const s=S[st.n],sec=Math.round((Date.now()-st.t0)/1000);
-  const letters=st.list.reduce((a,x)=>a+x.w.length,0);
+  const letters=st.list.reduce((a,x)=>a+(x.ph?x.n:x.w.length),0);
   const score=Math.max(0,Math.round(letters/(letters+st.miss)*100));
   const P=pg(s.id).slice(),prev=P[st.lv],opened=st.lv<3&&score===100&&prev!==100;
   if(prev==null||score>prev){P[st.lv]=score;prog[s.id]=P;save('pm-m-prog',prog)}
@@ -649,7 +889,7 @@ function finish(){
     prev!=null&&score>prev?`さいこう記録 こうしん！ あと${100-score}点で 100点`:
     `あと ${100-score}点で 100点！ もう一回 やってみる？`;
   $('dBest').textContent=Math.max(score,prev??0)+'点';$('dTime').textContent=sec+'秒';$('dCombo').textContent=st.maxc;
-  $('dWords').innerHTML=st.list.map(x=>{const P=pat(x.w,x.p),cls=st.grown.includes(x.w)?'g':st.missed.has(x.w)?'m':'';return `<li class="${cls}">${[...x.w].map((c,k)=>P.has(k)?`<em>${esc(c)}</em>`:esc(c)).join('')}</li>`}).join('');
+  $('dWords').innerHTML=st.list.map(x=>{if(x.ph)return `<li class="${st.missed.has(x.w)?'m':''}">${esc(x.w)}</li>`;const P=pat(x.w,x.p),cls=st.grown.includes(x.w)?'g':st.missed.has(x.w)?'m':'';return `<li class="${cls}">${[...x.w].map((c,k)=>P.has(k)?`<em>${esc(c)}</em>`:esc(c)).join('')}</li>`}).join('');
   const rec={t:stamp(),stage:s.chunk+' '+s.name+'［'+LV[st.lv].n+'］',id:s.id+'-'+LV[st.lv].k,sc:score,mi:st.miss,sec,mode:LV[st.lv].n,missed:[...st.missed],grown:st.grown.slice()};
   rlog.push(rec);if(rlog.length>300)rlog=rlog.slice(-300);save('pm-m-log',rlog);
   send(rec);
@@ -700,7 +940,8 @@ $('again').addEventListener('click',()=>start(st.n,st.lv));
 $('ngGo').addEventListener('click',()=>start(st.n,st.lv+1));
 $('back').addEventListener('click',()=>show('menu'));
 
-function boot(d){if(d&&d.best){best=d.best;hist=d.hist||hist;mode=d.mode??mode}renderMenu();show('menu');send()}
+function fetchExt(){if(!api)return;fetch(api+(api.includes('?')?'&':'?')+'a=s').then(r=>r.json()).then(d=>{if(!d||!d.stages)return;save('pm-m-ext',d);applyExt(d);if(st.screen==='menu')renderMenu()}).catch(()=>{})}
+function boot(d){fetchExt();if(d&&d.best){best=d.best;hist=d.hist||hist;mode=d.mode??mode}renderMenu();show('menu');send()}
 window.claude?.hot?.snapshot?.(()=>({best,hist,mode}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }

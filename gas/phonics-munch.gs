@@ -32,8 +32,35 @@ function doPost(e) {
   }
 }
 
-function doGet() {
+function doGet(e) {
+  /* ?a=s : textbook sentences from the private "sentences" tab (never stored in the public site) */
+  if (e && e.parameter && e.parameter.a === 's') {
+    return ContentService.createTextOutput(JSON.stringify(readSentences_()))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
   return ContentService.createTextOutput('Phonics Munch receiver is running.');
+}
+
+/* columns: id, group, chunk, name, blank, sentence, emoji, ja, blanks */
+function readSentences_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName('sentences');
+  var out = { v: 1, stages: [] };
+  if (!sh || sh.getLastRow() < 2) return out;
+  var rows = sh.getRange(2, 1, sh.getLastRow() - 1, 9).getDisplayValues();
+  var byId = {};
+  rows.forEach(function (r) {
+    var id = String(r[0]).trim();
+    if (!id || !r[5]) return;
+    var st = byId[id];
+    if (!st) {
+      st = byId[id] = { id: id, g: r[1], chunk: r[2], name: r[3], blank: !!r[4], sents: [] };
+      out.stages.push(st);
+    }
+    var item = [r[5], r[6] || '-', r[7] || ''];
+    if (r[8]) item.push(String(r[8]).split(' '));
+    st.sents.push(item);
+  });
+  return out;
 }
 
 function sheet_(name) {

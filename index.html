@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phonics Munch</title>
+<meta name="claude:search" content="A phonics typing game for a young English learner. A round blue monster eats words: the player sees a picture, hears the word, and types it, hearing each letter or chunk's phonics sound as it is typed. Short 5-word rounds scored out of 100, a b-and-d practice stage, picture-word spelling stages, three hiding levels for spelling by ear, and a list of words the player used to miss but now types perfectly. Bright yellow arcade look, like a kids' typing trainer or spelling game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd23f,#1d1b3a);--ink:light-dark(#1d1b3a,#fff4cf);--card:light-dark(#fff,#2c2960);--soft:light-dark(#ffe68c,#262352);--acc:#ff5a36;--mon:#2f6fed;--mute:light-dark(#b9ae8a,#6e69a8)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Maru Gothic","Hiragino Maru Gothic ProN",sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.en{font-family:Fredoka,"Zen Maru Gothic",sans-serif}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px max(4vw,16px);border-bottom:3px solid var(--ink)}
+.brand b{font:700 24px/1 Fredoka,sans-serif;margin-right:10px}
+.brand span{font-size:15px;font-weight:700}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stats span{background:var(--card);border:2px solid var(--ink);border-radius:99px;padding:2px 12px;font-weight:700;font-size:15px}
+.stats b{font-family:Fredoka,sans-serif}
+main{flex:1;display:flex;flex-direction:column}
+section{flex:1;padding:clamp(16px,3vw,40px) max(4vw,16px);max-width:1240px;width:100%;margin:0 auto}
+[hidden]{display:none!important}
+
+/* menu */
+.hero{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr);gap:clamp(12px,3vw,32px);align-items:center;margin-bottom:18px}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.1;margin:0 0 8px;font-weight:900}
+.hero p{margin:0;font-size:17px;max-width:38em;font-weight:500}
+h3{font-size:20px;margin:26px 0 10px;font-weight:900}
+h3 small{font-size:14px;font-weight:700;margin-left:8px}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px}
+.st{background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px 16px 10px;text-align:left;display:grid;gap:2px;box-shadow:0 6px 0 var(--ink);transition:transform .1s}
+.st:hover{transform:translateY(-3px)}
+.st:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.st b{font:700 30px/1.1 Fredoka,sans-serif;color:var(--acc)}
+.st span{font-weight:700}
+.st i{font-style:normal;font-weight:700;font-size:15px}
+.st i em{font:700 20px Fredoka,sans-serif;font-style:normal;color:var(--acc)}
+.st.next{background:var(--soft)}
+.modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
+.modes span{font-weight:700;margin-right:4px}
+.mode{background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:6px 16px;min-height:44px;font-weight:700}
+.mode[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.grow{margin-top:24px;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px 18px}
+.grow h3{margin:0 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.log{margin-top:24px;background:var(--card);border:3px solid var(--ink);border-radius:18px;padding:14px 18px}
+.log h3{margin:0 0 10px}
+.lr{display:grid;grid-template-columns:minmax(0,9em) minmax(0,4.5em) minmax(0,5em) minmax(0,1fr);gap:10px;align-items:center;padding:8px 0;border-top:2px solid var(--soft);font-weight:700}
+.lr.h{border-top:0;font-size:13px;padding-top:0}
+.lr b{font:700 20px Fredoka,sans-serif;color:var(--acc)}
+.spark{display:flex;align-items:flex-end;gap:4px;height:40px}
+.spark i{flex:1;max-width:22px;background:var(--ink);border-radius:4px 4px 0 0;position:relative}
+.spark i.f{background:var(--acc)}
+.sync{font-size:13px;font-weight:500;margin:10px 0 0}
+@media(max-width:520px){.lr{grid-template-columns:minmax(0,1fr) minmax(0,3.5em) minmax(0,4em)}.lr .spark,.lr.h span:last-child{grid-column:1/-1}}
+.chips li{border:2px solid var(--acc);border-radius:99px;padding:2px 12px;font:600 19px/1.4 Fredoka,sans-serif}
+.empty{margin:0;font-weight:500}
+.note{font-size:14px;margin-top:14px;font-weight:500}
+.snd{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:22px;font-size:14px;font-weight:700}
+
+/* play */
+.arena{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:clamp(12px,3vw,36px);align-items:center;min-height:min(56vh,480px)}
+.mon svg{width:100%;max-width:260px;display:block;margin:auto;overflow:visible}
+.card{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:26px;box-shadow:0 8px 0 var(--ink);padding:clamp(18px,3vw,34px);text-align:center}
+.pic{font-size:clamp(72px,14vw,120px);line-height:1.1}
+.ja{font-weight:700;font-size:17px;margin-bottom:8px}
+.word{display:flex;justify-content:center;gap:clamp(4px,1vw,8px);flex-wrap:wrap;margin:6px 0 14px}
+.t{font:700 clamp(36px,8vw,64px)/1 Fredoka,sans-serif;min-width:1.05em;padding:8px 4px 10px;border-radius:12px;background:var(--soft);color:var(--mute);border-bottom:5px solid transparent}
+.t.p{color:light-dark(#ffb4a2,#a0566a)}
+.t.d{background:var(--ink);color:var(--bg)}
+.t.d.p{background:var(--acc);color:#fff}
+.t.c{border-bottom-color:var(--acc);color:var(--ink);animation:blink 1s steps(2) infinite}
+.t.c.p{color:var(--acc)}
+.t.x{outline:3px dashed var(--acc);outline-offset:-3px}
+.tip{font-size:15px;font-weight:700;background:var(--soft);border-radius:12px;padding:8px 12px;display:inline-block}
+.tip .en{color:var(--acc);font-size:18px}
+.bd{display:flex;align-items:center;gap:14px;justify-content:center;margin-top:12px;font-weight:700;font-size:15px;text-align:left}
+.bd svg{width:150px;flex:none}
+.card.wob{animation:wob .3s}
+.pop{position:absolute;top:14px;right:18px;background:var(--acc);color:#fff;font-weight:700;font-size:30px;line-height:1;padding:8px 16px;border-radius:99px;opacity:0;pointer-events:none;white-space:nowrap}
+.pop.on{animation:pop .8s}
+.pop.long{font:900 20px/1.2 "Zen Maru Gothic",sans-serif;top:auto;bottom:-22px;right:50%;transform:translateX(50%)}
+.pop.long.on{animation:pop2 1.6s}
+.bar{display:flex;align-items:center;gap:12px;margin-top:22px;flex-wrap:wrap}
+.btn{background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:8px 18px;min-height:48px;font-weight:700;display:inline-flex;align-items:center;gap:8px;box-shadow:0 4px 0 var(--ink)}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.go{background:var(--acc);color:#fff}
+.btn svg{width:22px;height:22px}
+.dots{flex:1;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.dots i{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink)}
+.dots i.d{background:var(--ink)}
+.dots i.c{background:var(--acc)}
+.ime{margin:16px 0 0;background:var(--acc);color:#fff;font-weight:700;padding:10px 16px;border-radius:14px;text-align:center}
+.hint{font-size:14px;font-weight:500;text-align:center;margin-top:10px}
+
+.mo-open{display:none}
+.eat .mo-open{display:inline}.eat .mo-shut{display:none}
+.eat .mo-body{animation:chomp .5s}
+.pupil{transition:transform .2s}
+
+/* done */
+.res{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:clamp(16px,3vw,40px);align-items:center}
+.big{font:700 clamp(72px,16vw,128px)/1 Fredoka,sans-serif;color:var(--acc)}
+.big small{font:900 clamp(28px,5vw,40px) "Zen Maru Gothic",sans-serif;margin-left:6px}
+.res h2{font-size:clamp(26px,4.5vw,40px);line-height:1.15;margin:8px 0 16px;font-weight:900}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:18px}
+.nums div{background:var(--card);border:3px solid var(--ink);border-radius:16px;padding:10px 12px}
+.nums b{display:block;font:700 30px/1.1 Fredoka,sans-serif}
+.nums span{font-size:14px;font-weight:700}
+.wl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px;padding:0;list-style:none}
+.wl li{background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:4px 12px;font:600 20px/1.4 Fredoka,sans-serif}
+.wl em{font-style:normal;color:var(--acc)}
+.wl li.m{border-color:var(--acc);border-width:3px}
+.wl li.g{background:var(--acc);color:#fff;border-color:var(--acc)}
+.wl li.g em{color:#fff}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+
+#k{position:fixed;top:0;left:0;width:1px;height:1px;opacity:0;font-size:16px;border:0;padding:0}
+
+@keyframes blink{50%{border-bottom-color:transparent}}
+@keyframes wob{30%{transform:rotate(-1.2deg)}70%{transform:rotate(1.2deg)}}
+@keyframes chomp{30%{transform:scale(1.08,.92)}60%{transform:scale(.96,1.05)}}
+@keyframes pop{0%{opacity:0;transform:scale(.6)}20%{opacity:1;transform:scale(1.15)}70%{opacity:1;transform:scale(1)}100%{opacity:0}}
+@keyframes pop2{0%{opacity:0}10%{opacity:1}85%{opacity:1}100%{opacity:0}}
+@media(max-width:640px){
+ .arena{grid-template-columns:minmax(0,1fr);min-height:0}
+ .mon svg{max-width:140px}
+ .hero{grid-template-columns:minmax(0,90px) minmax(0,1fr)}
+ .res{grid-template-columns:minmax(0,1fr)}
+ .bd{flex-direction:column;text-align:center}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand"><b>Phonics Munch</b><span><span id="who1"></span>フォニックス・タイピング</span></div>
+  <div class="stats" id="stats"></div>
+</header>
+<main>
+<section id="menu">
+  <div class="hero">
+    <div class="mon" id="heroMon"></div>
+    <div>
+      <h1><span id="who2"></span>モンチに ことばを たべさせよう！</h1>
+      <p>1回5もん。1文字うつたびに フォニックスの音が 鳴るよ。ノーミスで <b class="en">100</b>点！</p>
+    </div>
+  </div>
+
+  <div class="modes" role="group" aria-label="むずかしさ">
+    <span>むずかしさ</span>
+    <button class="mode" type="button" data-m="0">見てうつ</button>
+    <button class="mode" type="button" data-m="1">オレンジを かくす</button>
+    <button class="mode" type="button" data-m="2">ぜんぶ 耳で</button>
+  </div>
+
+  <h3>いまのレッスン</h3>
+  <div class="stages" id="now"></div>
+  <h3>つぎのレベル<small>5級に むけて</small></h3>
+  <div class="stages" id="next"></div>
+
+  <div class="grow">
+    <h3>できるようになった ことば <span class="en" id="gN"></span></h3>
+    <ul class="chips" id="gList"></ul>
+    <p class="empty" id="gEmpty">前にミスした ことばを、ノーミスで うてたら ここに ふえていくよ。</p>
+  </div>
+  <div class="log">
+    <h3>これまでの きろく</h3>
+    <div id="logT"></div>
+    <p class="sync" id="sync"></p>
+  </div>
+  <div class="snd"><button class="btn" id="test" type="button">音の テスト</button><span id="sndMsg">音が 出なければ、音量と マナーモード（iPadは よこの スイッチ）を たしかめてね。</span></div>
+  <p class="note">パソコンは「英数」入力にしてね。スペースキーで もう一回 音が聞けるよ。</p>
+</section>
+
+<section id="play" hidden>
+  <div class="arena">
+    <div class="mon" id="playMon"></div>
+    <div class="card" id="card">
+      <div class="pop en" id="pop" aria-live="polite"></div>
+      <div class="pic" id="pic"></div>
+      <div class="ja" id="ja"></div>
+      <div class="word" id="word"></div>
+      <div class="tip" id="tip"></div>
+      <div class="bd" id="bd" hidden>
+        <svg viewBox="0 0 200 110" aria-hidden="true">
+          <rect x="30" y="58" width="140" height="18" rx="6" fill="#ff5a36"/>
+          <ellipse cx="58" cy="52" rx="16" ry="8" fill="#fff" stroke="currentColor" stroke-width="3"/>
+          <line x1="22" y1="14" x2="22" y2="96" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="44" cy="74" r="22" fill="none" stroke="currentColor" stroke-width="9"/>
+          <circle cx="156" cy="74" r="22" fill="none" stroke="currentColor" stroke-width="9"/>
+          <line x1="178" y1="14" x2="178" y2="96" stroke="currentColor" stroke-width="9" stroke-linecap="round"/>
+          <text x="44" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="currentColor">b</text>
+          <text x="100" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="currentColor">e</text>
+          <text x="156" y="108" text-anchor="middle" font-family="Fredoka,sans-serif" font-weight="700" font-size="18" fill="currentColor">d</text>
+        </svg>
+        <div><span class="en">bed</span> の ベッドで おぼえよう。<br><span class="en">b</span> は ぼうが ひだり、<span class="en">d</span> は ぼうが みぎ。</div>
+      </div>
+    </div>
+  </div>
+  <div class="bar">
+    <button class="btn" id="spk" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>もう一回きく</button>
+    <div class="dots" id="dots"></div>
+    <button class="btn" id="quit" type="button">やめる</button>
+  </div>
+  <p class="hint">キーボードが出ないときは カードを タップしてね。2回まちがえたら 文字が 出てくるよ。</p>
+  <p class="ime" id="ime" hidden>かな入力になってるよ！「英数」キーを おしてから タイプしてね</p>
+</section>
+
+<section id="done" hidden>
+  <div class="res">
+    <div class="mon" id="doneMon"></div>
+    <div>
+      <div class="big" id="dScore"></div>
+      <h2 id="dHead"></h2>
+      <div class="nums">
+        <div><b id="dBest"></b><span>これまでの さいこう</span></div>
+        <div><b id="dTime"></b><span>タイム</span></div>
+        <div><b id="dCombo"></b><span>さいだい コンボ</span></div>
+      </div>
+      <ul class="wl" id="dWords"></ul>
+      <div class="acts">
+        <button class="btn go" id="again" type="button">もう一回</button>
+        <button class="btn" id="back" type="button">ステージを えらぶ</button>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+<input id="k" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="タイプ入力">
+
+<script>
+{
+const MON=`<svg viewBox="0 0 220 220" aria-hidden="true">
+<ellipse cx="110" cy="208" rx="74" ry="9" fill="#000" opacity=".18"/>
+<g class="mo-body" style="transform-origin:110px 200px">
+<path d="M58 60 L44 18 L84 46Z M162 60 L176 18 L136 46Z" fill="#ff5a36" stroke="#1d1b3a" stroke-width="5" stroke-linejoin="round"/>
+<ellipse cx="72" cy="196" rx="22" ry="12" fill="#2457c4" stroke="#1d1b3a" stroke-width="5"/>
+<ellipse cx="148" cy="196" rx="22" ry="12" fill="#2457c4" stroke="#1d1b3a" stroke-width="5"/>
+<path d="M110 36C168 36 202 80 202 124C202 170 164 196 110 196C56 196 18 170 18 124C18 80 52 36 110 36Z" fill="var(--mon)" stroke="#1d1b3a" stroke-width="6"/>
+<path d="M60 70C76 54 98 48 118 50" stroke="#fff" stroke-width="7" stroke-linecap="round" fill="none" opacity=".45"/>
+<ellipse cx="110" cy="160" rx="52" ry="30" fill="#5b8cf5" opacity=".6"/>
+<circle cx="80" cy="96" r="21" fill="#fff" stroke="#1d1b3a" stroke-width="5"/>
+<circle cx="140" cy="96" r="21" fill="#fff" stroke="#1d1b3a" stroke-width="5"/>
+<g class="pupil"><circle cx="85" cy="99" r="9" fill="#1d1b3a"/><circle cx="145" cy="99" r="9" fill="#1d1b3a"/><circle cx="88" cy="95" r="3" fill="#fff"/><circle cx="148" cy="95" r="3" fill="#fff"/></g>
+<ellipse cx="58" cy="128" rx="11" ry="7" fill="#ff8fb0" opacity=".8"/><ellipse cx="162" cy="128" rx="11" ry="7" fill="#ff8fb0" opacity=".8"/>
+<path class="mo-shut" d="M78 136Q110 166 142 136" stroke="#1d1b3a" stroke-width="7" stroke-linecap="round" fill="none"/>
+<g class="mo-open"><ellipse cx="110" cy="146" rx="40" ry="30" fill="#1d1b3a"/><ellipse cx="110" cy="162" rx="22" ry="11" fill="#ff7aa2"/><path d="M86 120h12v12h-12zM122 120h12v12h-12z" fill="#fff"/></g>
+</g></svg>`;
+for(const id of ['heroMon','playMon','doneMon'])document.getElementById(id).innerHTML=MON;
+
+/* word = "spelling pattern picture japanese [what-to-say]"; pattern "*bd" = every b and d */
+const RAW=[
+ {id:'abc',g:'now',chunk:'a b c',name:'ウォーミングアップ',tip:'さいしょの音の 文字を うとう',
+  w:'a a 🍎 りんご apple|b b 🐻 くま bear|c c 🐱 ねこ cat|d d 🐶 いぬ dog|e e 🥚 たまご egg|f f 🐟 さかな fish|g g 🐐 やぎ goat|h h 🎩 ぼうし hat|j j 🧃 ジュース juice|k k 🪁 たこ kite|l l 🦁 ライオン lion|m m 🐒 さる monkey|n n 👃 はな nose|o o 🐙 たこ octopus|p p 🐷 ぶた pig|q q 👸 じょおう queen|r r 🐰 うさぎ rabbit|s s ☀️ たいよう sun|t t 🐯 とら tiger|u u ☂️ かさ umbrella|v v 🎻 バイオリン violin|w w ⌚ うでどけい watch|y y 🪀 ヨーヨー yo-yo|z z 🦓 しまうま zebra'},
+ {id:'bd',g:'now',chunk:'b と d',name:'まちがえやすい 2つ',tip:'',bd:1,
+  w:'bed *bd 🛏️ ベッド|bag *bd 👜 かばん|big *bd 🐘 おおきい|bus *bd 🚌 バス|bat *bd 🦇 こうもり|dog *bd 🐶 いぬ|duck *bd 🦆 アヒル|dad *bd 👨 おとうさん|drum *bd 🥁 たいこ|bird *bd 🐦 とり|doll *bd 🪆 にんぎょう|bib *bd 👶 よだれかけ'},
+ {id:'s1',g:'now',chunk:'a e i o u',name:'みじかい母音（ぼいん）',tip:'<span class="en">a</span>=ア <span class="en">e</span>=エ <span class="en">i</span>=イ <span class="en">o</span>=オ <span class="en">u</span>=ア',
+  w:'cat a 🐱 ねこ|hat a 🎩 ぼうし|map a 🗺️ ちず|pen e 🖊️ ペン|ten e 🔟 10|net e 🥅 ネット|pig i 🐷 ぶた|six i 6️⃣ 6|lip i 👄 くちびる|fox o 🦊 きつね|box o 📦 はこ|pot o 🍲 なべ|cup u ☕ カップ|sun u ☀️ たいよう|bug u 🐛 むし'},
+ {id:'s4',g:'now',chunk:'a_e i_e o_e',name:'マジック e',tip:'さいごの <span class="en">e</span> は よまない！ まえの母音が 名前よみ（エイ・アイ・オウ・ユー）',
+  w:'cake a_e 🎂 ケーキ|game a_e 🎮 ゲーム|grapes a_e 🍇 ぶどう|bike i_e 🚲 じてんしゃ|kite i_e 🪁 たこ|five i_e 5️⃣ 5|smile i_e 😊 えがお|bone o_e 🦴 ほね|rose o_e 🌹 バラ|nose o_e 👃 はな|cube u_e 🧊 キューブ|cute u_e 🥰 かわいい'},
+ {id:'jr',g:'now',chunk:'red pink',name:'英検Jr. ブロンズの ことば',tip:'オレンジの ところが つづりの ポイント',
+  w:'red e 🟥 あか|pink nk 🩷 ピンク|black ck ⬛ くろ|green ee 🟩 みどり|blue ue 🟦 あお|desk e 🖥️ つくえ|clock ck 🕰️ とけい|book oo 📕 ほん|milk i 🥛 ぎゅうにゅう|fish sh 🐟 さかな|egg e 🥚 たまご|rain ai 🌧️ あめ|snow ow ⛄ ゆき|hand a ✋ て|jump u 🦘 ジャンプ|swim i 🏊 およぐ|sing ng 🎤 うたう|dad a 👨 おとうさん|mom o 👩 おかあさん'},
+ {id:'s2',g:'next',chunk:'sh ch th',name:'2文字で 1つの音',tip:'<span class="en">sh</span>=シュッ <span class="en">ch</span>=チッ <span class="en">th</span>=したを かるく かんで スッ',
+  w:'ship sh 🚢 ふね|fish sh 🐟 さかな|shell sh 🐚 かいがら|shop sh 🏪 おみせ|chick ch 🐤 ひよこ|cherry ch 🍒 さくらんぼ|lunch ch 🍱 ランチ|peach ch 🍑 もも|bath th 🛁 おふろ|three th 3️⃣ 3|thumb th 👍 おやゆび|teeth th 🦷 は'},
+ {id:'s3',g:'next',chunk:'ck ng nk',name:'おわりの音',tip:'<span class="en">ck</span>=ク（2文字で1つ） <span class="en">ng</span>=ング <span class="en">nk</span>=ンク',
+  w:'duck ck 🦆 アヒル|sock ck 🧦 くつした|clock ck 🕰️ とけい|rock ck 🪨 いわ|king ng 🤴 おうさま|ring ng 💍 ゆびわ|sing ng 🎤 うたう|drink nk 🥤 のみもの|skunk nk 🦨 スカンク|bank nk 🏦 ぎんこう|think nk 🤔 かんがえる'},
+ {id:'s5',g:'next',chunk:'ee ai oa',name:'母音チーム',tip:'2つ ならんだら 1つめの名前よみ <span class="en">ee/ea</span>=イー <span class="en">ai</span>=エイ <span class="en">oa</span>=オウ',
+  w:'tree ee 🌳 き|bee ee 🐝 はち|sheep ee 🐑 ひつじ|feet ee 🦶 あし|sea ea 🌊 うみ|leaf ea 🍃 はっぱ|tea ea 🍵 おちゃ|rain ai 🌧️ あめ|train ai 🚆 でんしゃ|snail ai 🐌 かたつむり|boat oa ⛵ ボート|goat oa 🐐 やぎ|soap oa 🧼 せっけん|coat oa 🧥 コート'},
+ {id:'s6',g:'next',chunk:'ar or oo',name:'のばす音',tip:'<span class="en">ar</span>=アー <span class="en">or</span>=オー <span class="en">oo</span>=ウー',
+  w:'car ar 🚗 くるま|star ar ⭐ ほし|shark ar 🦈 サメ|park ar 🏞️ こうえん|corn or 🌽 とうもろこし|fork or 🍴 フォーク|horse or 🐴 うま|moon oo 🌙 つき|spoon oo 🥄 スプーン|zoo oo 🦁 どうぶつえん|book oo 📚 ほん|wood oo 🪵 き（もくざい）'},
+ {id:'g5',g:'next',chunk:'5級',name:'5級の ことばに チャレンジ',tip:'ながい ことばも 音の かたまりで うてば だいじょうぶ',
+  w:'lunch ch 🍱 ランチ|garden ar 🌷 にわ|morning or 🌅 あさ|sister er 👧 しまい|winter er ⛄ ふゆ|number er 🔢 かず|tennis nn 🎾 テニス|dinner er 🍽️ ゆうごはん|chicken ck 🐔 にわとり|basket a 🧺 かご|teacher ch 🧑‍🏫 せんせい|sport or ⚽ スポーツ'}
+];
+const S=RAW.map(s=>({...s,w:s.w.split('|').map(x=>{const [w,p,e,j,say]=x.split(' ');return {w,p,e,j,say:say||w,tip:s.tip,bd:!!s.bd}})}));
+
+const ROUND=5;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+function load(k,d){try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+let best=load('pm-m-best',{}),hist=load('pm-m-hist',{}),mode=load('pm-m-mode',0),rlog=load('pm-m-log',[]),queue=load('pm-m-q',[]);
+let who='',api='';
+const st={screen:'menu',n:0,list:[],i:0,pos:0,miss:0,wmiss:0,pmiss:0,combo:0,maxc:0,t0:0,lock:false,missed:new Set(),grown:[],shown:new Set()};
+
+function pat(w,p){
+  if(p[0]==='*'){const s=new Set();[...w].forEach((c,k)=>{if(p.includes(c))s.add(k)});return s}
+  if(p.includes('_')){const e=w.lastIndexOf('e');return new Set([w.lastIndexOf(p[0],e-2),e])}
+  const i=w.indexOf(p);return new Set([...p].map((_,k)=>i+k));
+}
+
+/* phonics sound for each typed position ('' = part of a chunk / silent) */
+const L={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
+const DG={sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ng:'ung',nk:'unk',ee:'ee',ea:'ee',ai:'ay',oa:'oh',ar:'are',or:'or',oo:'oo',ue:'oo',ow:'oh',er:'er',ir:'er',ll:'lll',rr:'rrr',ss:'sss',nn:'nnn',gg:'guh',mb:'mmm'};
+const NAME={a:'ay',e:'ee',i:'eye',o:'oh',u:'you'};
+function snd(w,p){
+  const out=Array(w.length).fill(''),M=p.includes('_')?pat(w,p):null,E=w.lastIndexOf('e');
+  const grp=[];let k=0;
+  while(k<w.length){
+    if(M&&M.has(k)){out[k]=k===E?'':NAME[w[k]];grp.push([k,k]);k++;continue}
+    const two=w.slice(k,k+2);
+    if(two.length===2&&DG[two]&&!(M&&M.has(k+1))){out[k+1]=DG[two];grp.push([k,k+1]);k+=2;continue}
+    if(w.length>1&&k===w.length-1&&w[k]==='y')out[k]='ee';
+    else if(w.length>1&&k===w.length-1&&w[k]==='e')out[k]='';
+    else out[k]=L[w[k]];
+    grp.push([k,k]);k++;
+  }
+  return {out,grp};
+}
+
+/* sound */
+let ac=null,voice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();voice=v.find(x=>/en[-_]US/i.test(x.lang)&&/Samantha|Google|Aria|Jenny/i.test(x.name))||v.find(x=>/en[-_]US/i.test(x.lang))||v.find(x=>/^en/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+const keep=[];
+function say(t){
+  try{
+    const ss=window.speechSynthesis;if(!ss)return false;
+    if(!voice)pickVoice();
+    const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;u.volume=1;if(voice)u.voice=voice;
+    keep.push(u);if(keep.length>8)keep.shift();
+    if(ss.speaking||ss.pending){ss.cancel();setTimeout(()=>{ss.resume();ss.speak(u)},60)}
+    else{ss.resume();ss.speak(u)}
+    return true;
+  }catch(e){return false}
+}
+function unlock(){
+  if(!ac){try{ac=new (window.AudioContext||window.webkitAudioContext)()}catch(e){}}
+  try{ac&&ac.resume()}catch(e){}
+}
+function tone(f,d,type,vol){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type||'triangle';o.frequency.value=f;g.gain.setValueAtTime(vol||.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+
+/* screens */
+function show(s){st.screen=s;for(const x of ['menu','play','done'])$(x).hidden=x!==s;renderStats()}
+function renderMenu(){
+  const card=(s,n)=>{const b=best[s.id];return `<button class="st ${s.g}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${b!=null?`さいこう <em>${b}</em> 点`:'まだ やってない'}</i></button>`};
+  $('now').innerHTML=S.map((s,n)=>s.g==='now'?card(s,n):'').join('');
+  $('next').innerHTML=S.map((s,n)=>s.g==='next'?card(s,n):'').join('');
+  for(const b of document.querySelectorAll('.mode'))b.setAttribute('aria-pressed',String(+b.dataset.m===mode));
+  const g=Object.keys(hist).filter(w=>hist[w].ok);
+  $('gN').textContent=g.length?g.length+'こ':'';
+  $('gList').innerHTML=g.map(w=>`<li>${esc(w)}</li>`).join('');
+  $('gEmpty').hidden=g.length>0;
+  renderLog();
+}
+function renderStats(){
+  if(st.screen!=='play'){
+    const g=Object.keys(hist).filter(w=>hist[w].ok).length;
+    const h=Object.values(best).filter(v=>v===100).length;
+    $('stats').innerHTML=`<span><b>100</b>点 ステージ <b>${h}</b></span><span>できるようになった <b>${g}</b></span>`;return;
+  }
+  const t=Math.floor((Date.now()-st.t0)/1000);
+  $('stats').innerHTML=`<span>ミス <b>${st.miss}</b></span><span>コンボ <b>${st.combo}</b></span><span>タイム <b>${t}</b>秒</span>`;
+}
+setInterval(()=>{if(st.screen==='play')renderStats()},500);
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function pick(s){
+  /* words missed before come back first, so they can become "できるようになった" */
+  const weak=shuffle(s.w.filter(x=>hist[x.w]?.m&&!hist[x.w]?.ok)).slice(0,2);
+  const rest=shuffle(s.w.filter(x=>!weak.includes(x)));
+  return shuffle([...weak,...rest].slice(0,ROUND));
+}
+
+function start(n){
+  unlock();
+  Object.assign(st,{n,list:pick(S[n]),i:0,miss:0,combo:0,maxc:0,t0:Date.now(),lock:false,missed:new Set(),grown:[]});
+  show('play');word();focusK();
+}
+function cur(){return st.list[st.i]}
+function word(){
+  const w=cur();st.pos=0;st.wmiss=0;st.pmiss=0;st.lock=false;st.shown=new Set();
+  $('pic').textContent=w.e;$('ja').textContent=w.j;
+  $('tip').innerHTML=w.tip;$('tip').hidden=!w.tip;
+  $('bd').hidden=!w.bd;
+  tiles();dots();say(w.say);
+  $('playMon').firstElementChild.classList.remove('eat');
+}
+function tiles(bad){
+  const w=cur(),P=pat(w.w,w.p);
+  $('word').innerHTML=[...w.w].map((c,k)=>{
+    const p=P.has(k),cls=['t',p?'p':'',k<st.pos?'d':'',k===st.pos?'c':'',k===st.pos&&bad?'x':''].join(' ');
+    const hid=k>=st.pos&&!st.shown.has(k)&&(mode===2||(mode===1&&p));
+    return `<span class="${cls}">${hid?'?':esc(c)}</span>`;
+  }).join('');
+  const pu=$('playMon').querySelector('.pupil');
+  if(pu)pu.style.transform=`translate(${4+Math.min(st.pos,6)}px,${-2+Math.min(st.pos,4)}px)`;
+}
+function popUp(t,long){const p=$('pop');p.textContent=t;p.className='pop '+(long?'long':'en');void p.offsetWidth;p.classList.add('on')}
+function dots(){$('dots').innerHTML=st.list.map((_,k)=>`<i class="${k<st.i?'d':k===st.i?'c':''}"></i>`).join('')}
+
+function key(c){
+  if(st.screen!=='play'||st.lock)return;
+  const it=cur(),w=it.w;
+  if(c===' '){say(it.say);return}
+  if(c===w[st.pos]){
+    const {out,grp}=snd(w,it.p),s=out[st.pos],g=grp.find(x=>x[1]===st.pos);
+    st.pos++;st.pmiss=0;
+    if(s){say(s);if(g)popUp(w.slice(g[0],g[1]+1))}else tone(520+st.pos*60,.07);
+    if(st.pos===w.length)wordDone();else tiles();
+  }else{
+    st.miss++;st.wmiss++;st.pmiss++;st.combo=0;st.missed.add(w);tone(300,.12,'sine',.08);
+    const want=w[st.pos];
+    if((want==='b'&&c==='d')||(want==='d'&&c==='b')){$('bd').hidden=false;popUp(want==='b'?'b は ぼうが ひだり':'d は ぼうが みぎ',true)}
+    if(st.pmiss>=2){st.shown.add(st.pos);say(L[want]||want)}
+    tiles(true);
+    const card=$('card');card.classList.remove('wob');void card.offsetWidth;card.classList.add('wob');
+  }
+  renderStats();
+}
+function wordDone(){
+  st.lock=true;st.combo++;st.maxc=Math.max(st.maxc,st.combo);
+  const it=cur(),h=hist[it.w]||{};
+  if(st.wmiss){h.m=true}
+  else if(h.m&&!h.ok){h.ok=true;st.grown.push(it.w);setTimeout(()=>popUp('前は ミスしたけど、きょうは ノーミス！',true),300)}
+  hist[it.w]=h;save('pm-m-hist',hist);
+  tiles();setTimeout(()=>say(it.say),550);
+  const m=$('playMon').firstElementChild;m.classList.add('eat');
+  tone(660,.1);setTimeout(()=>tone(880,.14),90);
+  setTimeout(()=>{st.i++;if(st.i>=st.list.length)finish();else word()},st.grown.at(-1)===it.w?2300:1700);
+  renderStats();
+}
+function stamp(){const d=new Date(),z=n=>String(n).padStart(2,'0');return `${d.getFullYear()}-${z(d.getMonth()+1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`}
+function send(rec){
+  if(rec)queue.push({...rec,name:who});
+  save('pm-m-q',queue);
+  if(!api||!queue.length)return renderSync();
+  const items=queue.slice();
+  fetch(api,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({items})})
+    .then(()=>{queue=queue.slice(items.length);save('pm-m-q',queue);renderSync()})
+    .catch(()=>renderSync());
+}
+function renderSync(){
+  const el=$('sync');if(!el)return;
+  el.textContent=!api?'この きろくは この たんまつの中だけに あります。':queue.length?`せんせいへ まだ おくれていない きろく：${queue.length}回（つぎに あそんだときに おくるよ）`:'きろくは せんせいにも とどいているよ。';
+}
+function renderLog(){
+  const rows=S.map(s=>{const r=rlog.filter(x=>x.id===s.id);if(!r.length)return '';
+    const last=r.slice(-8);
+    return `<div class="lr"><span>${esc(s.chunk)}<br><small>${s.name}</small></span><span>${r.length}回</span><span><b>${best[s.id]??'-'}</b>点</span><span class="spark" title="さいきんの点数">${last.map(x=>`<i class="${x.sc===100?'f':''}" style="height:${Math.max(6,x.sc)}%"></i>`).join('')}</span></div>`}).join('');
+  $('logT').innerHTML=rows?`<div class="lr h"><span>ステージ</span><span>あそんだ</span><span>さいこう</span><span>さいきんの 点数（オレンジ＝100点）</span></div>`+rows:'<p class="empty">まだ きろくが ないよ。1回 あそぶと ここに 出てくるよ。</p>';
+  renderSync();
+}
+function finish(){
+  const s=S[st.n],sec=Math.round((Date.now()-st.t0)/1000);
+  const letters=st.list.reduce((a,x)=>a+x.w.length,0);
+  const score=Math.max(0,Math.round(letters/(letters+st.miss)*100));
+  const prev=best[s.id];
+  if(prev==null||score>prev){best[s.id]=score;save('pm-m-best',best)}
+  $('dScore').innerHTML=`${score}<small>点</small>`;
+  $('dHead').textContent=score===100?'100点！ モンチ おなか いっぱい':
+    st.grown.length?`${st.grown.join('、')} が できるように なった！`:
+    prev!=null&&score>prev?`さいこう記録 こうしん！ あと${100-score}点で 100点`:
+    `あと ${100-score}点で 100点！ もう一回 やってみる？`;
+  $('dBest').textContent=Math.max(score,prev??0)+'点';$('dTime').textContent=sec+'秒';$('dCombo').textContent=st.maxc;
+  $('dWords').innerHTML=st.list.map(x=>{const P=pat(x.w,x.p),cls=st.grown.includes(x.w)?'g':st.missed.has(x.w)?'m':'';return `<li class="${cls}">${[...x.w].map((c,k)=>P.has(k)?`<em>${esc(c)}</em>`:esc(c)).join('')}</li>`}).join('');
+  const MODES=['見てうつ','オレンジをかくす','ぜんぶ耳で'];
+  const rec={t:stamp(),stage:s.chunk+' '+s.name,id:s.id,sc:score,mi:st.miss,sec,mode:MODES[mode],missed:[...st.missed],grown:st.grown.slice()};
+  rlog.push(rec);if(rlog.length>300)rlog=rlog.slice(-300);save('pm-m-log',rlog);
+  send(rec);
+  show('done');renderMenu();
+  $('doneMon').firstElementChild.classList.add('eat');
+}
+
+/* input */
+const k=$('k');
+function focusK(){try{k.focus({preventScroll:true})}catch(e){}}
+k.addEventListener('compositionstart',()=>{$('ime').hidden=false});
+k.addEventListener('compositionend',()=>{k.value=''});
+k.addEventListener('input',e=>{
+  if(e.isComposing)return;
+  const v=k.value;k.value='';
+  for(const c of v){if(/[a-z ]/i.test(c))key(c.toLowerCase())}
+});
+k.addEventListener('keydown',e=>{
+  if(e.key==='Process'||e.isComposing){$('ime').hidden=false;return}
+  if(/^[a-z]$/i.test(e.key))$('ime').hidden=true;
+  if(e.key==='Enter'&&st.screen==='done')start(st.n);
+  if(e.key==='Escape'&&st.screen!=='menu')show('menu');
+});
+document.addEventListener('keydown',e=>{if(document.activeElement!==k&&st.screen!=='menu'&&!e.target.closest?.('button'))focusK()});
+$('play').addEventListener('click',e=>{if(!e.target.closest('button'))focusK()});
+for(const id of ['now','next'])$(id).addEventListener('click',e=>{const b=e.target.closest('.st');if(b)start(+b.dataset.n)});
+document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;mode=+b.dataset.m;save('pm-m-mode',mode);renderMenu()});
+$('test').addEventListener('click',()=>{
+  unlock();tone(660,.15);
+  const ok=say('Hello! Phonics Munch.');
+  const msg=$('sndMsg');
+  if(!ok)msg.textContent='この ブラウザでは 英語の音声が 使えません。Chrome か Safari で ひらいてね。';
+  else setTimeout(()=>{if(!voice)msg.textContent='英語の音声が 見つかりません。Chrome か Safari で ひらいてね。'},800);
+});
+{
+  const P=new URLSearchParams(location.search),q=P.get('n'),a=P.get('api');
+  who=q||'';api=a||'';
+  try{if(q)localStorage.setItem('pm-name',q);else who=localStorage.getItem('pm-name')||'';if(a)localStorage.setItem('pm-api',a);else api=localStorage.getItem('pm-api')||''}catch(e){}
+  if(/^https:\/\/script\.google\.com\//.test(api)===false)api='';
+  if(who){$('who1').textContent=who+'の ';$('who2').textContent=who+'、';document.title='Phonics Munch for '+who}
+}
+$('spk').addEventListener('click',()=>{say(cur().say);focusK()});
+$('quit').addEventListener('click',()=>{show('menu');renderMenu()});
+$('again').addEventListener('click',()=>start(st.n));
+$('back').addEventListener('click',()=>show('menu'));
+
+function boot(d){if(d&&d.best){best=d.best;hist=d.hist||hist;mode=d.mode??mode}renderMenu();show('menu');send()}
+window.claude?.hot?.snapshot?.(()=>({best,hist,mode}));
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

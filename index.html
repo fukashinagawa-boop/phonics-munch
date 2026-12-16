@@ -42,6 +42,9 @@ h3 small{font-size:14px;font-weight:700;margin-left:8px}
 .st i{font-style:normal;font-weight:700;font-size:15px}
 .st i em{font:700 20px Fredoka,sans-serif;font-style:normal;color:var(--acc)}
 .st.next{background:var(--soft)}
+h3 mark{background:var(--acc);color:#fff;border-radius:99px;padding:2px 10px;font-size:13px;margin-left:8px;vertical-align:middle}
+.lv{font-size:clamp(24px,4vw,32px);margin:40px 0 0;padding-top:18px;border-top:3px solid var(--ink);font-weight:900}
+.pic.txt{font:900 clamp(40px,8vw,64px)/1.3 'Zen Maru Gothic',sans-serif}
 .modes{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:6px}
 .modes span{font-weight:700;margin-right:4px}
 .mode{background:var(--card);border:3px solid var(--ink);border-radius:99px;padding:6px 16px;min-height:44px;font-weight:700}
@@ -160,10 +163,7 @@ h3 small{font-size:14px;font-weight:700;margin-left:8px}
     <button class="mode" type="button" data-m="2">ぜんぶ 耳で</button>
   </div>
 
-  <h3>いまのレッスン</h3>
-  <div class="stages" id="now"></div>
-  <h3>つぎのレベル<small>5級に むけて</small></h3>
-  <div class="stages" id="next"></div>
+  <div id="groups"></div>
 
   <div class="grow">
     <h3>できるようになった ことば <span class="en" id="gN"></span></h3>
@@ -256,29 +256,84 @@ const MON=`<svg viewBox="0 0 220 220" aria-hidden="true">
 for(const id of ['heroMon','playMon','doneMon'])document.getElementById(id).innerHTML=MON;
 
 /* word = "spelling pattern picture japanese [what-to-say]"; pattern "*bd" = every b and d */
+const TJ='オレンジが つづりの ポイント。とくべつな つづりは 文字の名前（エー・ビー・シー）で 鳴るよ';
+const TO='お話に 出てくる ことば。とくべつな つづりは 文字の名前で 鳴るよ';
+/* groups shown on the menu, in lesson order; cur = where the student is now */
+const G=[
+ {k:'sf1',t:'Sounds Fun 1',s:'ABC の音'},
+ {k:'sf2',t:'Sounds Fun 2',s:'みじかい母音',cur:1},
+ {k:'sf3',t:'Sounds Fun 3',s:'ながい母音・2文字の音'},
+ {k:'jr',t:'英検Jr. ブロンズ',s:'つづりの れんしゅう',cur:1},
+ {k:'ort',t:'ORT',s:'Level 1+・2',cur:1},
+ {k:'toku',t:'とっくん',s:'まちがえやすい ところ'},
+ {k:'silver',t:'英検Jr. シルバー',s:'つぎのレベル',nx:1},
+ {k:'sf4',t:'Sounds Fun 4',s:'つぎのレベル',nx:1},
+ {k:'ort4',t:'ORT Level 4',s:'つぎのレベル',nx:1},
+ {k:'g5',t:'英検5級',s:'チャレンジ',nx:1}
+];
 const RAW=[
- {id:'abc',g:'now',chunk:'a b c',name:'ウォーミングアップ',tip:'さいしょの音の 文字を うとう',
-  w:'a a 🍎 りんご apple|b b 🐻 くま bear|c c 🐱 ねこ cat|d d 🐶 いぬ dog|e e 🥚 たまご egg|f f 🐟 さかな fish|g g 🐐 やぎ goat|h h 🎩 ぼうし hat|j j 🧃 ジュース juice|k k 🪁 たこ kite|l l 🦁 ライオン lion|m m 🐒 さる monkey|n n 👃 はな nose|o o 🐙 たこ octopus|p p 🐷 ぶた pig|q q 👸 じょおう queen|r r 🐰 うさぎ rabbit|s s ☀️ たいよう sun|t t 🐯 とら tiger|u u ☂️ かさ umbrella|v v 🎻 バイオリン violin|w w ⌚ うでどけい watch|y y 🪀 ヨーヨー yo-yo|z z 🦓 しまうま zebra'},
- {id:'bd',g:'now',chunk:'b と d',name:'まちがえやすい 2つ',tip:'',bd:1,
+ {id:'abc',g:'sf1',chunk:'A–Z',name:'Sounds Fun 1 ウォーミングアップ',tip:'さいしょの音の 文字を うとう',
+  w:'a a 🍎 りんご apple|b b 👜 かばん bag|c c ☕ カップ cup|d d 🐶 いぬ dog|e e 🐘 ぞう elephant|f f 🪭 せんす fan|g g 🐐 やぎ goat|h h 🎩 ぼうし hat|i i 🖋️ インク ink|j j 🚙 ジープ jeep|k k 🪁 たこ kite|l l 💡 ランプ lamp|m m 🌙 つき moon|n n 🪺 す nest|o o 🐙 たこ octopus|p p 🐷 ぶた pig|q q 👸 じょおう queen|r r 🐰 うさぎ rabbit|s s ☀️ たいよう sun|t t 🐯 とら tiger|u u ☂️ かさ umbrella|v v 🎻 バイオリン violin|w w 🪟 まど window|y y ⛵ ヨット yacht|z z 🦓 しまうま zebra'},
+ {id:'sf2a',g:'sf2',chunk:'a',name:'Unit 1–2　-an -at -ap -ag -am -ad',tip:'<span class="en">a</span> は ア（口を よこに ひらいて）',
+  w:'can a 🥫 かん|fan a 🪭 せんす|man a 👨 おとこの人|van a 🚐 バン|cat a 🐱 ねこ|hat a 🎩 ぼうし|bat a 🦇 こうもり|rat a 🐀 ねずみ|cap a 🧢 ぼうし|map a 🗺️ ちず|bag a 👜 かばん|tag a 🏷️ ふだ|ham a 🍖 ハム|jam a 🍯 ジャム|dad a 👨 おとうさん|sad a 😢 かなしい'},
+ {id:'sf2e',g:'sf2',chunk:'e',name:'Unit 3–4　-et -eg -en -ell -ed',tip:'<span class="en">e</span> は エ',
+  w:'net e 🥅 ネット|jet e ✈️ ジェットき|wet e 💦 ぬれた|pet e 🐕 ペット|leg e 🦵 あし|egg e 🥚 たまご|bed e 🛏️ ベッド|bell e 🔔 ベル|hen e 🐔 めんどり|pen e 🖊️ ペン|men e 👬 おとこの人たち|ten e 🔟 10|red e 🟥 あか|vet e 🩺 じゅうい'},
+ {id:'sf2i',g:'sf2',chunk:'i',name:'Unit 5–6　-ig -in -it -ix -ip -id -ish',tip:'<span class="en">i</span> は イ',
+  w:'big i 🐘 おおきい|dig i ⛏️ ほる|pig i 🐷 ぶた|wig i 💇 かつら|pin i 📌 ピン|fin i 🦈 ひれ|sit i 🪑 すわる|six i 6️⃣ 6|mix i 🥣 まぜる|lip i 👄 くちびる|kid i 🧒 こども|lid i 🫙 ふた|fish i 🐟 さかな|dish i 🍽️ さら|win i 🏆 かつ'},
+ {id:'sf2o',g:'sf2',chunk:'o',name:'Unit 7–8　-ot -og -od -op -ob -ox',tip:'<span class="en">o</span> は オ（口を たてに あけて）',
+  w:'pot o 🍲 なべ|hot o 🔥 あつい|dot o ⚫ てん|log o 🪵 まるた|dog o 🐶 いぬ|fog o 🌫️ きり|jog o 🏃 ジョギング|box o 📦 はこ|fox o 🦊 きつね|ox o 🐂 うし|mop o 🧹 モップ|hop o 🐇 はねる|top o 🔝 てっぺん|job o 💼 しごと'},
+ {id:'sf2u',g:'sf2',chunk:'u',name:'Unit 9–10　-un -ub -ug -ut -up -um -ud',tip:'<span class="en">u</span> は ア（のどの おくで みじかく）',
+  w:'sun u ☀️ たいよう|bun u 🍞 まるいパン|bug u 🐛 むし|mug u ☕ マグカップ|hug u 🤗 だきしめる|cub u 🐻 こぐま|tub u 🛁 おけ|cup u ☕ カップ|pup u 🐶 こいぬ|gum u 🍬 ガム|mud u 🟤 どろ|nut u 🥜 ナッツ|hut u 🛖 こや|cut u ✂️ きる|up u ⬆️ うえ'},
+ {id:'sf3ai',g:'sf3',chunk:'a_e i_e',name:'Unit 1–2　ながい a・i（マジック e）',tip:'さいごの <span class="en">e</span> は よまない！ <span class="en">a</span>=エイ <span class="en">i</span>=アイ',
+  w:'cake a_e 🎂 ケーキ|bake a_e 🧁 やく|cave a_e 🕳️ どうくつ|wave a_e 🌊 なみ|game a_e 🎮 ゲーム|name a_e 📛 なまえ|gate a_e ⛩️ もん|tape a_e 📼 テープ|cape a_e 🦸 マント|kite i_e 🪁 たこ|bike i_e 🚲 じてんしゃ|five i_e 5️⃣ 5|nine i_e 9️⃣ 9|pine i_e 🌲 まつ|dive i_e 🤿 もぐる|like i_e 👍 すき'},
+ {id:'sf3ou',g:'sf3',chunk:'o_e u_e',name:'Unit 3–4　ながい o・u（マジック e）',tip:'さいごの <span class="en">e</span> は よまない！ <span class="en">o</span>=オウ <span class="en">u</span>=ユー',
+  w:'nose o_e 👃 はな|bone o_e 🦴 ほね|cone o_e 🍦 コーン|rope o_e 🪢 ロープ|hole o_e 🕳️ あな|note o_e 📝 メモ|vote o_e 🗳️ とうひょう|hope o_e 🙏 ねがう|cube u_e 🧊 キューブ|tube u_e 🧪 つつ|cute u_e 🥰 かわいい|tune u_e 🎵 メロディー|mule u_e 🫏 ラバ|huge u_e+g=juh 🐳 とても大きい|dune u_e 🏜️ さきゅう'},
+ {id:'sf3sh',g:'sf3',chunk:'sh ch th wh',name:'Unit 5–6　2文字で 1つの音',tip:'<span class="en">sh</span>=シュッ <span class="en">ch</span>=チッ <span class="en">th</span>=したを かるく かんで <span class="en">wh</span>=ウ',
+  w:'fish sh 🐟 さかな|ship sh 🚢 ふね|shop sh 🏪 おみせ|shell sh 🐚 かいがら|dish sh 🍽️ さら|shine sh ✨ ひかる|chop ch 🔪 きざむ|rich ch 💰 おかねもち|lunch ch 🍱 ランチ|bench ch 🪑 ベンチ|bath th 🛁 おふろ|math th ➕ さんすう|thick th 📚 あつい|white wh+i_e ⬜ しろ|whale wh+a_e 🐋 くじら'},
+ {id:'sf3bl',g:'sf3',chunk:'bl cr fr',name:'Unit 7–8　2つの音を つなげる',tip:'2つの 子音を つなげて いっきに よもう <span class="en">fl</span>=フル <span class="en">fr</span>=フル',
+  w:'flag fl 🚩 はた|plane pl ✈️ ひこうき|black bl ⬛ くろ|slide sl 🛝 すべりだい|clap cl 👏 はくしゅ|glass gl 🥛 コップ|plug pl 🔌 プラグ|flame fl 🔥 ほのお|frog fr 🐸 かえる|grape gr 🍇 ぶどう|drive dr 🚗 うんてんする|truck tr 🚚 トラック|crab cr 🦀 かに|dress dr 👗 ドレス|brick br 🧱 れんが|trip tr 🧳 りょこう'},
+ {id:'sf3ng',g:'sf3',chunk:'ng nk ck st',name:'Unit 9–10　おわりの音・s ではじまる音',tip:'<span class="en">ng</span>=ング <span class="en">nk</span>=ンク <span class="en">ck</span>=ク <span class="en">st sn sk sw sm</span> は つなげて',
+  w:'sing ng 🎤 うたう|ring ng 💍 ゆびわ|king ng 🤴 おうさま|tent nt ⛺ テント|plant nt 🪴 しょくぶつ|ink nk 🖋️ インク|pink nk 🩷 ピンク|drink nk 🥤 のむ|bank nk 🏦 ぎんこう|lock ck 🔒 かぎ|sick ck 🤒 びょうき|neck ck 🦒 くび|stone st 🪨 いし|snake sn 🐍 へび|skate sk ⛸️ スケート|swim sw 🏊 およぐ|smile sm 😊 えがお|stop st 🛑 とまれ|snack sn 🍪 おやつ|skunk sk 🦨 スカンク'},
+ {id:'sf4ai',g:'sf4',chunk:'ai ay ee ea',name:'Unit 1–2　母音チーム',tip:'2つ ならんだら 1つめの名前よみ <span class="en">ai/ay</span>=エイ <span class="en">ee/ea/ey</span>=イー',
+  w:'rain ai 🌧️ あめ|mail ai 📬 てがみ|nail ai 💅 つめ|train ai 🚆 でんしゃ|chain ai ⛓️ くさり|day ay 📅 ひ|pay ay 💴 はらう|bee ee 🐝 はち|tree ee 🌳 き|feet ee 🦶 あし|queen ee 👸 じょおう|green ee 🟩 みどり|teeth ee 🦷 は|sea ea 🌊 うみ|tea ea 🍵 おちゃ|peach ea 🍑 もも|key ey 🔑 かぎ|monkey ey+o=uh 🐒 さる'},
+ {id:'sf4oa',g:'sf4',chunk:'ie oa ow oo',name:'Unit 3–5　にている音',tip:'<span class="en">ie/y</span>=アイ <span class="en">oa/ow</span>=オウ <span class="en">oo/ue/ui</span>=ウー',snd:{y:'eye'},
+  w:'pie ie 🥧 パイ|tie ie 👔 ネクタイ|fly y 🪰 とぶ|cry y 😭 なく|sky y 🌌 そら|boat oa ⛵ ボート|goat oa 🐐 やぎ|coat oa 🧥 コート|soap oa 🧼 せっけん|toast oa 🍞 トースト|snow ow ⛄ ゆき|bowl ow 🥣 ボウル|moon oo 🌙 つき|spoon oo 🥄 スプーン|zoo oo 🦁 どうぶつえん|blue ue 🟦 あお|fruit ui 🍎 くだもの|juice ui+c=sss 🧃 ジュース'},
+ {id:'sf4ar',g:'sf4',chunk:'ar or er ir',name:'Unit 6–10　r のつく音ほか',tip:'<span class="en">ar</span>=アー <span class="en">or</span>=オー <span class="en">er/ir/ur</span>=アー（こもった音） <span class="en">ou/ow</span>=アウ <span class="en">oi/oy</span>=オイ',snd:{ow:'ow'},
+  w:'star ar ⭐ ほし|park ar 🏞️ こうえん|farm ar 🚜 のうじょう|arm ar 💪 うで|corn or 🌽 とうもろこし|fork or 🍴 フォーク|horn or 📯 つの・らっぱ|bird ir 🐦 とり|girl ir 👧 おんなのこ|shirt ir 👕 シャツ|nurse ur 🧑‍⚕️ かんごし|turtle ur 🐢 かめ|teacher er 🧑‍🏫 せんせい|house ou 🏠 いえ|mouse ou 🐭 ねずみ|cloud ou ☁️ くも|cow ow 🐄 うし|crown ow 👑 おうかん|coin oi 🪙 コイン|boy oy 👦 おとこのこ|toy oy 🧸 おもちゃ|saw aw 🪚 のこぎり'},
+ {id:'b1',g:'jr',chunk:'Unit 1–2',name:'ブロンズ　やさい・くだもの',tip:TJ,
+  w:'corn or 🌽 とうもろこし|carrot !rr 🥕 にんじん|onion !onion 🧅 たまねぎ|potato !o 🥔 じゃがいも|tomato !o 🍅 トマト|pumpkin u 🎃 かぼちゃ|lemon e 🍋 レモン|melon e 🍈 メロン|apple !le 🍎 りんご|banana !a 🍌 バナナ|peach ea 🍑 もも|grapes a_e 🍇 ぶどう|cherry ch 🍒 さくらんぼ|orange !ge 🍊 オレンジ'},
+ {id:'b2',g:'jr',chunk:'Unit 3–4',name:'ブロンズ　たべもの・のみもの',tip:TJ,
+  w:'egg gg 🥚 たまご|milk i 🥛 ぎゅうにゅう|bread !ea 🍞 パン|cheese ee 🧀 チーズ|cake a_e 🍰 ケーキ|candy y 🍬 あめ|juice ui+c=sss 🧃 ジュース|soup !ou 🍲 スープ|salad !a 🥗 サラダ|toast oa 🍞 トースト|cookie !ie 🍪 クッキー|water !a 💧 みず|butter tt 🧈 バター|rice i_e+c=sss 🍚 ごはん'},
+ {id:'b3',g:'jr',chunk:'Unit 5–6',name:'ブロンズ　どうぶつ',tip:TJ,
+  w:'cat a 🐱 ねこ|dog o 🐶 いぬ|pig i 🐷 ぶた|fox o 🦊 きつね|fish sh 🐟 さかな|frog fr 🐸 かえる|bird ir 🐦 とり|cow ow=ow 🐄 うし|horse or 🐴 うま|mouse ou 🐭 ねずみ|rabbit bb 🐰 うさぎ|snake a_e 🐍 へび|chicken ch 🐔 にわとり|lion !i 🦁 ライオン|bear !ea 🐻 くま|tiger !i 🐯 とら|monkey ey+o=uh 🐒 さる|panda a 🐼 パンダ'},
+ {id:'b4',g:'jr',chunk:'Unit 7–10',name:'ブロンズ　いえ・みにつけるもの',tip:TJ,
+  w:'cup u ☕ カップ|bed e 🛏️ ベッド|map a 🗺️ ちず|book oo 📖 ほん|desk e 🖥️ つくえ|doll ll 🪆 にんぎょう|door !oo 🚪 ドア|fork or 🍴 フォーク|spoon oo 🥄 スプーン|bag a 👜 かばん|cap a 🧢 ぼうし|socks ck 🧦 くつした|watch !tch ⌚ うでどけい|coat oa 🧥 コート|boots oo 👢 ブーツ|ring ng 💍 ゆびわ|scarf ar 🧣 マフラー|jacket ck 🧥 ジャケット'},
+ {id:'b5',g:'jr',chunk:'Unit 12・17・18',name:'ブロンズ　かず・からだ・いろ',tip:TJ,
+  w:'red e 🔴 あか|pink nk 🩷 ピンク|black ck ⚫ くろ|blue ue 🔵 あお|green ee 🟢 みどり|white i_e ⚪ しろ|brown ow=ow 🟤 ちゃいろ|yellow ow 🟡 きいろ|one !one 1️⃣ 1|two !wo 2️⃣ 2|three th 3️⃣ 3|four !ou 4️⃣ 4|five i_e 5️⃣ 5|six i 6️⃣ 6|seven e 7️⃣ 7|eight !eigh 8️⃣ 8|nine i_e 9️⃣ 9|ten e 🔟 10|hand a ✋ て|arm ar 💪 うで|nose o_e 👃 はな|ear !ea 👂 みみ|mouth ou=ow 👄 くち|foot oo 🦶 あし|neck ck 🦒 くび'},
+ {id:'b6',g:'jr',chunk:'Unit 19–22',name:'ブロンズ　まち・のりもの・しぜん',tip:TJ,
+  w:'bus u 🚌 バス|car ar 🚗 くるま|ship sh 🚢 ふね|boat oa ⛵ ボート|train ai 🚆 でんしゃ|truck tr 🚚 トラック|taxi !i 🚕 タクシー|rocket ck 🚀 ロケット|sun u ☀️ たいよう|moon oo 🌙 つき|star ar ⭐ ほし|sea ea 🌊 うみ|tree ee 🌳 き|sky y=eye 🌌 そら|park ar 🏞️ こうえん|bank nk 🏦 ぎんこう|zoo oo 🦁 どうぶつえん|pool oo 🏊 プール|lake a_e 🏞️ みずうみ|hill ll ⛰️ おか'},
+ {id:'b7',g:'jr',chunk:'Unit 13–16・23–24',name:'ブロンズ　うごき・ようす',tip:TJ,
+  w:'run u 🏃 はしる|sing ng 🎤 うたう|jump u 🦘 とぶ|sleep ee 😴 ねる|smile i_e 😊 ほほえむ|cry y=eye 😢 なく|fly y=eye 🕊️ とぶ|eat ea 🍽️ たべる|drink nk 🥤 のむ|cut u ✂️ きる|sit i 🪑 すわる|kick ck ⚽ ける|read ea 📖 よむ|draw aw 🎨 かく|walk !al 🚶 あるく|dance !ce 💃 おどる|happy pp 😊 うれしい|sad a 😢 かなしい|hot o 🥵 あつい|cold o=oh 🥶 さむい|big i 🐘 おおきい|fast a 💨 はやい|slow ow 🐢 おそい|good !oo 👍 いい'},
+ {id:'b8',g:'jr',chunk:'Unit 29–32',name:'ブロンズ　ひと・がっこう・スポーツ',tip:TJ,
+  w:'boy oy 👦 おとこのこ|girl ir 👧 おんなのこ|man a 👨 おとこの人|baby !a 👶 あかちゃん|pen e 🖊️ ペン|glue ue 🧴 のり|paper !a 📄 かみ|ruler !u 📏 じょうぎ|clock ck 🕒 とけい|stamp mp 📮 きって|math th ➕ さんすう|pencil !c ✏️ えんぴつ|crayon !ay 🖍️ クレヨン|tennis nn 🎾 テニス|soccer !cc ⚽ サッカー|music !u 🎵 おんがく'},
+ {id:'s1',g:'silver',chunk:'p.6–7',name:'シルバー　いえ・まち',tip:TJ,
+  w:'picture !ure 🖼️ え|candle !le 🕯️ ろうそく|mirror !rr 🪞 かがみ|window ow 🪟 まど|chair !air 🪑 いす|sofa !o 🛋️ ソファ|piano !i 🎹 ピアノ|kitchen tch 🍳 だいどころ|toilet oi 🚽 トイレ|bridge !dge 🌉 はし|street ee 🛣️ みち|school !ch 🏫 がっこう|library !i 📚 としょかん|hospital !al 🏥 びょういん|bicycle !cy 🚲 じてんしゃ'},
+ {id:'s2',g:'silver',chunk:'p.8–9',name:'シルバー　しごと・ようす',tip:TJ,
+  w:'cook oo 🧑‍🍳 コック|farmer ar 🧑‍🌾 のうか|pilot !i 🧑‍✈️ パイロット|nurse ur 🧑‍⚕️ かんごし|singer ng 🎤 かしゅ|dancer !c 💃 ダンサー|doctor !or 🩺 いしゃ|artist ar 🎨 がか|cool oo 😎 すずしい|light !igh 🪶 かるい|heavy !ea 🏋️ おもい|clean ea ✨ きれい|dirty ir 🧦 きたない|tall !all 🦒 せがたかい|angry ng 😠 おこった|sleepy ee 😪 ねむい|thin th 🥢 ほそい|thick th 📚 あつい'},
+ {id:'s3',g:'silver',chunk:'p.12・55',name:'シルバー　きせつ・かず 11〜20',tip:TJ,
+  w:'spring ng 🌸 はる|summer mm 🌻 なつ|autumn !mn 🍁 あき|winter er ⛄ ふゆ|eleven e 1️⃣ 11|twelve e 1️⃣ 12|thirteen ir 1️⃣ 13|fourteen !ou 1️⃣ 14|fifteen ee 1️⃣ 15|sixteen ee 1️⃣ 16|seventeen ee 1️⃣ 17|eighteen !eigh 1️⃣ 18|nineteen ee+i=eye 1️⃣ 19|twenty nt 2️⃣ 20'},
+ {id:'o1',g:'ort',chunk:'Level 1+',name:'ORT　よく出る ことば',tip:TO,
+  w:'look oo 👀 みる|see ee 👀 みえる|big i 🐘 おおきい|dad a 👨 おとうさん|red e 🔴 あか|blue ue 🔵 あお|can a - できる|yes e - はい|back ck 🔙 もどって|this th - これ|and nd - と|come !o 🚶 くる|you !ou - あなた|all !all - みんな|the !e - その|monster er 👹 かいぶつ|muddy dd 🟤 どろだらけ'},
+ {id:'o2',g:'ort',chunk:'Level 2',name:'ORT　お話の ことば',tip:TO,
+  w:'dog o 🐕 いぬ|wet e 💧 ぬれた|got o - てにいれた|mum u 👩 おかあさん|jam a 🍓 ジャム|milk i 🥛 ぎゅうにゅう|home o_e 🏠 いえ|cake a_e 🍰 ケーキ|sleep ee 😴 ねむる|went nt - いった|looked !ed 👀 みた|took oo - もっていった|little !le 🐭 ちいさい|party ar 🎉 パーティー|toys oy 🧸 おもちゃ|strong ng 💪 つよい|cross ss 😠 おこった|beans ea 🫘 まめ|new !ew 🆕 あたらしい|was !a - だった|said !ai 💬 いった|to !o - 〜へ'},
+ {id:'o4',g:'ort4',chunk:'Level 4',name:'ORT　Level 4 の ことば',tip:TO,
+  w:'mess ss 🧹 ちらかり|box o 📦 はこ|tree ee 🌳 き|rain ai 🌧️ あめ|wind nd 🌬️ かぜ|storm or ⛈️ あらし|room oo 🚪 へや|roof oo 🏠 やね|shop sh 🏪 おみせ|three th 3️⃣ 3|children ch 🧒 こどもたち|time i_e ⏰ じかん|came a_e 🚶 きた|gave a_e 🎁 あげた|key ey 🔑 かぎ|painted ai 🎨 ぬった|helped !ed 🤝 てつだった|opened !ed 🔓 あけた|house ou 🏠 いえ|door !oo 🚪 ドア|wall !all 🧱 かべ|school !ch 🏫 がっこう'},
+ {id:'bd',g:'toku',chunk:'b と d',name:'まちがえやすい 2つ',tip:'',bd:1,
   w:'bed *bd 🛏️ ベッド|bag *bd 👜 かばん|big *bd 🐘 おおきい|bus *bd 🚌 バス|bat *bd 🦇 こうもり|dog *bd 🐶 いぬ|duck *bd 🦆 アヒル|dad *bd 👨 おとうさん|drum *bd 🥁 たいこ|bird *bd 🐦 とり|doll *bd 🪆 にんぎょう|bib *bd 👶 よだれかけ'},
- {id:'s1',g:'now',chunk:'a e i o u',name:'みじかい母音（ぼいん）',tip:'<span class="en">a</span>=ア <span class="en">e</span>=エ <span class="en">i</span>=イ <span class="en">o</span>=オ <span class="en">u</span>=ア',
-  w:'cat a 🐱 ねこ|hat a 🎩 ぼうし|map a 🗺️ ちず|pen e 🖊️ ペン|ten e 🔟 10|net e 🥅 ネット|pig i 🐷 ぶた|six i 6️⃣ 6|lip i 👄 くちびる|fox o 🦊 きつね|box o 📦 はこ|pot o 🍲 なべ|cup u ☕ カップ|sun u ☀️ たいよう|bug u 🐛 むし'},
- {id:'s4',g:'now',chunk:'a_e i_e o_e',name:'マジック e',tip:'さいごの <span class="en">e</span> は よまない！ まえの母音が 名前よみ（エイ・アイ・オウ・ユー）',
-  w:'cake a_e 🎂 ケーキ|game a_e 🎮 ゲーム|grapes a_e 🍇 ぶどう|bike i_e 🚲 じてんしゃ|kite i_e 🪁 たこ|five i_e 5️⃣ 5|smile i_e 😊 えがお|bone o_e 🦴 ほね|rose o_e 🌹 バラ|nose o_e 👃 はな|cube u_e 🧊 キューブ|cute u_e 🥰 かわいい'},
- {id:'jr',g:'now',chunk:'red pink',name:'英検Jr. ブロンズの ことば',tip:'オレンジの ところが つづりの ポイント',
-  w:'red e 🟥 あか|pink nk 🩷 ピンク|black ck ⬛ くろ|green ee 🟩 みどり|blue ue 🟦 あお|desk e 🖥️ つくえ|clock ck 🕰️ とけい|book oo 📕 ほん|milk i 🥛 ぎゅうにゅう|fish sh 🐟 さかな|egg e 🥚 たまご|rain ai 🌧️ あめ|snow ow ⛄ ゆき|hand a ✋ て|jump u 🦘 ジャンプ|swim i 🏊 およぐ|sing ng 🎤 うたう|dad a 👨 おとうさん|mom o 👩 おかあさん'},
- {id:'s2',g:'next',chunk:'sh ch th',name:'2文字で 1つの音',tip:'<span class="en">sh</span>=シュッ <span class="en">ch</span>=チッ <span class="en">th</span>=したを かるく かんで スッ',
-  w:'ship sh 🚢 ふね|fish sh 🐟 さかな|shell sh 🐚 かいがら|shop sh 🏪 おみせ|chick ch 🐤 ひよこ|cherry ch 🍒 さくらんぼ|lunch ch 🍱 ランチ|peach ch 🍑 もも|bath th 🛁 おふろ|three th 3️⃣ 3|thumb th 👍 おやゆび|teeth th 🦷 は'},
- {id:'s3',g:'next',chunk:'ck ng nk',name:'おわりの音',tip:'<span class="en">ck</span>=ク（2文字で1つ） <span class="en">ng</span>=ング <span class="en">nk</span>=ンク',
-  w:'duck ck 🦆 アヒル|sock ck 🧦 くつした|clock ck 🕰️ とけい|rock ck 🪨 いわ|king ng 🤴 おうさま|ring ng 💍 ゆびわ|sing ng 🎤 うたう|drink nk 🥤 のみもの|skunk nk 🦨 スカンク|bank nk 🏦 ぎんこう|think nk 🤔 かんがえる'},
- {id:'s5',g:'next',chunk:'ee ai oa',name:'母音チーム',tip:'2つ ならんだら 1つめの名前よみ <span class="en">ee/ea</span>=イー <span class="en">ai</span>=エイ <span class="en">oa</span>=オウ',
-  w:'tree ee 🌳 き|bee ee 🐝 はち|sheep ee 🐑 ひつじ|feet ee 🦶 あし|sea ea 🌊 うみ|leaf ea 🍃 はっぱ|tea ea 🍵 おちゃ|rain ai 🌧️ あめ|train ai 🚆 でんしゃ|snail ai 🐌 かたつむり|boat oa ⛵ ボート|goat oa 🐐 やぎ|soap oa 🧼 せっけん|coat oa 🧥 コート'},
- {id:'s6',g:'next',chunk:'ar or oo',name:'のばす音',tip:'<span class="en">ar</span>=アー <span class="en">or</span>=オー <span class="en">oo</span>=ウー',
-  w:'car ar 🚗 くるま|star ar ⭐ ほし|shark ar 🦈 サメ|park ar 🏞️ こうえん|corn or 🌽 とうもろこし|fork or 🍴 フォーク|horse or 🐴 うま|moon oo 🌙 つき|spoon oo 🥄 スプーン|zoo oo 🦁 どうぶつえん|book oo 📚 ほん|wood oo 🪵 き（もくざい）'},
- {id:'g5',g:'next',chunk:'5級',name:'5級の ことばに チャレンジ',tip:'ながい ことばも 音の かたまりで うてば だいじょうぶ',
+ {id:'g5',g:'g5',chunk:'5級',name:'5級の ことばに チャレンジ',tip:'ながい ことばも 音の かたまりで うてば だいじょうぶ',
   w:'lunch ch 🍱 ランチ|garden ar 🌷 にわ|morning or 🌅 あさ|sister er 👧 しまい|winter er ⛄ ふゆ|number er 🔢 かず|tennis nn 🎾 テニス|dinner er 🍽️ ゆうごはん|chicken ck 🐔 にわとり|basket a 🧺 かご|teacher ch 🧑‍🏫 せんせい|sport or ⚽ スポーツ'}
 ];
-const S=RAW.map(s=>({...s,w:s.w.split('|').map(x=>{const [w,p,e,j,say]=x.split(' ');return {w,p,e,j,say:say||w,tip:s.tip,bd:!!s.bd}})}));
+const S=RAW.map(s=>({...s,w:s.w.split('|').map(x=>{const [w,p,e,j,say]=x.split(' ');return {w,p,e,j,say:say||w,tip:s.tip,bd:!!s.bd,snd:s.snd||{}}})}));
 
 const ROUND=5;
 const $=id=>document.getElementById(id);
@@ -290,6 +345,9 @@ let who='',api='';
 const st={screen:'menu',n:0,list:[],i:0,pos:0,miss:0,wmiss:0,pmiss:0,combo:0,maxc:0,t0:0,lock:false,missed:new Set(),grown:[],shown:new Set()};
 
 function pat(w,p){
+  if(p.includes('+'))return new Set(p.split('+').flatMap(q=>[...pat(w,q)]));
+  if(p[0]==='!')p=p.slice(1);
+  p=p.split('=')[0];
   if(p[0]==='*'){const s=new Set();[...w].forEach((c,k)=>{if(p.includes(c))s.add(k)});return s}
   if(p.includes('_')){const e=w.lastIndexOf('e');return new Set([w.lastIndexOf(p[0],e-2),e])}
   const i=w.indexOf(p);return new Set([...p].map((_,k)=>i+k));
@@ -297,20 +355,26 @@ function pat(w,p){
 
 /* phonics sound for each typed position ('' = part of a chunk / silent) */
 const L={a:'ah',b:'buh',c:'kuh',d:'duh',e:'eh',f:'fff',g:'guh',h:'huh',i:'ih',j:'juh',k:'kuh',l:'lll',m:'mmm',n:'nnn',o:'aw',p:'puh',q:'kwuh',r:'rrr',s:'sss',t:'tuh',u:'uh',v:'vvv',w:'wuh',x:'ks',y:'yuh',z:'zzz'};
-const DG={sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ng:'ung',nk:'unk',ee:'ee',ea:'ee',ai:'ay',oa:'oh',ar:'are',or:'or',oo:'oo',ue:'oo',ow:'oh',er:'er',ir:'er',ll:'lll',rr:'rrr',ss:'sss',nn:'nnn',gg:'guh',mb:'mmm'};
+const DG={sh:'shh',ch:'chuh',th:'thh',ck:'kuh',ng:'ung',nk:'unk',ee:'ee',ea:'ee',ai:'ay',oa:'oh',ar:'are',or:'or',oo:'oo',ue:'oo',ow:'oh',er:'er',ir:'er',ll:'lll',rr:'rrr',ss:'sss',nn:'nnn',gg:'guh',mb:'mmm',ou:'ow',oi:'oy',oy:'oy',aw:'aw',au:'aw',ay:'ay',ey:'ee',ie:'eye',ui:'oo',ur:'er',wh:'wuh',qu:'kwuh',tt:'tuh',pp:'puh',bb:'buh',dd:'duh',ff:'fff',mm:'mmm'};
+const NM={a:'ay',b:'bee',c:'see',d:'dee',e:'ee',f:'ef',g:'jee',h:'aych',i:'eye',j:'jay',k:'kay',l:'el',m:'em',n:'en',o:'oh',p:'pee',q:'cue',r:'are',s:'es',t:'tee',u:'you',v:'vee',w:'double you',x:'ex',y:'why',z:'zee'};
 const NAME={a:'ay',e:'ee',i:'eye',o:'oh',u:'you'};
-function snd(w,p){
-  const out=Array(w.length).fill(''),M=p.includes('_')?pat(w,p):null,E=w.lastIndexOf('e');
+function snd(w,p,ov){
+  const X={...DG,...(ov||{})},Q=p.split('+'),tq=Q.filter(q=>q[0]==='!'),mq=Q.find(q=>q.includes('_'));
+  const T=tq.length?new Set(tq.flatMap(q=>[...pat(w,q)])):null;
+  for(const q of Q)if(q.includes('=')){const [a,b]=q.replace('!','').split('=');X[a]=b;if(a.length===1)X['_'+a]=b}
+  const out=Array(w.length).fill(''),M=mq?pat(w,mq):null,E=w.lastIndexOf('e');
   const grp=[];let k=0;
   while(k<w.length){
     if(M&&M.has(k)){out[k]=k===E?'':NAME[w[k]];grp.push([k,k]);k++;continue}
     const two=w.slice(k,k+2);
-    if(two.length===2&&DG[two]&&!(M&&M.has(k+1))){out[k+1]=DG[two];grp.push([k,k+1]);k+=2;continue}
-    if(w.length>1&&k===w.length-1&&w[k]==='y')out[k]='ee';
+    if(two.length===2&&X[two]&&!(M&&M.has(k+1))){out[k+1]=X[two];grp.push([k,k+1]);k+=2;continue}
+    if(X['_'+w[k]])out[k]=X['_'+w[k]];
+    else if(w.length>1&&k===w.length-1&&w[k]==='y')out[k]=X.y||'ee';
     else if(w.length>1&&k===w.length-1&&w[k]==='e')out[k]='';
     else out[k]=L[w[k]];
     grp.push([k,k]);k++;
   }
+  if(T)for(const g of grp){if(![...Array(g[1]-g[0]+1)].some((_,i)=>T.has(g[0]+i)))continue;for(let i=g[0];i<=g[1];i++)out[i]=T.has(i)?NM[w[i]]:(L[w[i]]||'')}
   return {out,grp};
 }
 
@@ -339,9 +403,9 @@ function tone(f,d,type,vol){try{if(!ac)return;const o=ac.createOscillator(),g=ac
 /* screens */
 function show(s){st.screen=s;for(const x of ['menu','play','done'])$(x).hidden=x!==s;renderStats()}
 function renderMenu(){
-  const card=(s,n)=>{const b=best[s.id];return `<button class="st ${s.g}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${b!=null?`さいこう <em>${b}</em> 点`:'まだ やってない'}</i></button>`};
-  $('now').innerHTML=S.map((s,n)=>s.g==='now'?card(s,n):'').join('');
-  $('next').innerHTML=S.map((s,n)=>s.g==='next'?card(s,n):'').join('');
+  const card=(s,n)=>{const b=best[s.id];return `<button class="st ${G.find(g=>g.k===s.g)?.nx?'next':''}" type="button" data-n="${n}"><b>${esc(s.chunk)}</b><span>${s.name}</span><i>${b!=null?`さいこう <em>${b}</em> 点`:'まだ やってない'}</i></button>`};
+  let nx=false;
+  $('groups').innerHTML=G.map(g=>{const head=g.nx&&!nx?(nx=true,'<h2 class="lv">つぎのレベル</h2>'):'';return head+`<h3>${g.t}<small>${g.s}</small>${g.cur?'<mark>いま ここ</mark>':''}</h3><div class="stages">${S.map((s,n)=>s.g===g.k?card(s,n):'').join('')}</div>`}).join('');
   for(const b of document.querySelectorAll('.mode'))b.setAttribute('aria-pressed',String(+b.dataset.m===mode));
   const g=Object.keys(hist).filter(w=>hist[w].ok);
   $('gN').textContent=g.length?g.length+'こ':'';
@@ -376,7 +440,7 @@ function start(n){
 function cur(){return st.list[st.i]}
 function word(){
   const w=cur();st.pos=0;st.wmiss=0;st.pm={};st.lock=false;st.shown=new Set();
-  $('pic').textContent=w.e;$('ja').textContent=w.j;
+  $('pic').textContent=w.e==='-'?w.j:w.e;$('pic').classList.toggle('txt',w.e==='-');$('ja').textContent=w.e==='-'?'':w.j;
   $('tip').innerHTML=w.tip;$('tip').hidden=!w.tip;
   $('bd').hidden=!w.bd;
   tiles();dots();say(w.say);
@@ -400,7 +464,7 @@ function key(c){
   const it=cur(),w=it.w;
   if(c===' '){say(it.say);return}
   if(c===w[st.pos]){
-    const {out,grp}=snd(w,it.p),s=out[st.pos],g=grp.find(x=>x[1]===st.pos);
+    const {out,grp}=snd(w,it.p,it.snd),s=out[st.pos],g=grp.find(x=>x[1]===st.pos);
     st.pos++;
     if(s){say(s);if(g)popUp(w.slice(g[0],g[1]+1))}else tone(520+st.pos*60,.07);
     if(st.pos===w.length)wordDone();else tiles();
@@ -490,7 +554,7 @@ k.addEventListener('keydown',e=>{
 });
 document.addEventListener('keydown',e=>{if(document.activeElement!==k&&st.screen!=='menu'&&!e.target.closest?.('button'))focusK()});
 $('play').addEventListener('click',e=>{if(!e.target.closest('button'))focusK()});
-for(const id of ['now','next'])$(id).addEventListener('click',e=>{const b=e.target.closest('.st');if(b)start(+b.dataset.n)});
+$('groups').addEventListener('click',e=>{const b=e.target.closest('.st');if(b)start(+b.dataset.n)});
 document.querySelector('.modes').addEventListener('click',e=>{const b=e.target.closest('.mode');if(!b)return;mode=+b.dataset.m;save('pm-m-mode',mode);renderMenu()});
 $('test').addEventListener('click',()=>{
   unlock();tone(660,.15);
